@@ -8,108 +8,123 @@
 <meta name="apple-mobile-web-app-title" content="4-Sport Planner">
 <title>4-Sport & Climbing Training Planner v4</title>
 <style>
-:root {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface-2: #273549;
-  --surface-3: #162032;
-  --border: #334155;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --run: #10b981;
-  --cycle: #3b82f6;
-  --climb: #f59e0b;
-  --strength: #ec4899;
-  --accent: #38bdf8;
-  --danger: #ef4444;
-  --green: #22c55e;
-}
-* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.4; }
-.app { max-width: 1240px; margin: 0 auto; }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-h1 { margin: 0; font-size: 1.3rem; color: var(--accent); }
-.sub { font-size: 0.82rem; color: var(--muted); }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-button { cursor: pointer; border: none; border-radius: 7px; padding: 8px 12px; font-weight: 600; font-size: 0.84rem; transition: 0.15s; }
-.btn-primary { background: var(--accent); color: #0f172a; }
-.btn-primary:hover { filter: brightness(1.1); }
-.btn-sync { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.5); }
-.btn-sync:hover { background: rgba(34, 197, 94, 0.3); }
-.btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-.btn-secondary:hover { border-color: var(--accent); }
-.btn-climb { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
-.btn-climb:hover { background: rgba(245, 158, 11, 0.28); }
-.btn-run { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
-.btn-run:hover { background: rgba(16, 185, 129, 0.28); }
-.btn-cycle { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.45); }
-.btn-cycle:hover { background: rgba(59, 130, 246, 0.28); }
-.btn-strength { background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.45); }
-.btn-strength:hover { background: rgba(236, 72, 153, 0.28); }
-.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
-.btn-sm { padding: 5px 9px; font-size: 0.78rem; }
-.cal-bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-.month-title { font-size: 1.15rem; font-weight: 700; min-width: 160px; text-align: center; }
-.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--muted); }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
-.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.dow { text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
-.day-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 118px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
-.day-cell.other-month { opacity: 0.42; }
-.day-cell.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.day-top { display: flex; justify-content: space-between; align-items: center; }
-.day-num { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
-.day-cell.today .day-num { color: var(--accent); }
-.add-mini { background: transparent; color: var(--muted); padding: 1px 6px; font-size: 0.95rem; border-radius: 4px; }
-.add-mini:hover { background: var(--surface-2); color: var(--text); }
-.event-pill { border-radius: 6px; padding: 5px 7px; font-size: 0.78rem; cursor: pointer; background: var(--surface-2); border-left: 4px solid var(--accent); display: flex; flex-direction: column; gap: 2px; transition: 0.12s; }
-.event-pill:hover { filter: brightness(1.12); }
-.event-pill.done { opacity: 0.65; }
-.event-pill.done .pill-title { text-decoration: line-through; }
-.event-pill[data-sport="Running"] { border-left-color: var(--run); }
-.event-pill[data-sport="Cycling"] { border-left-color: var(--cycle); }
-.event-pill[data-sport="Climbing"] { border-left-color: var(--climb); }
-.event-pill[data-sport="Strength"] { border-left-color: var(--strength); }
-.pill-meta { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
-@media (max-width: 780px) {
-  .calendar-grid { grid-template-columns: 1fr; }
-  .dow { display: none; }
-  .day-cell { min-height: auto; }
-  .day-cell.other-month { display: none; }
-}
-.modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50; }
-.modal-backdrop.open { display: flex; }
-.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 780px; max-height: 94vh; overflow-y: auto; padding: 18px; }
-.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-.modal-header h2 { margin: 0; font-size: 1.1rem; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-.field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 125px; }
-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
-input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; font-size: 0.88rem; width: 100%; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
-.tpl-section { background: var(--surface-3); border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 12px; }
-.tpl-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.04em; }
-.tpl-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-.block-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 11px; margin-bottom: 10px; }
-.block-card.checked { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.06); }
-.block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.block-badge { font-size: 0.76rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
-.badge-Climbing { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-.badge-Running { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-.badge-Cycling { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-.badge-Strength { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
-.block-check { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; color: var(--green); cursor: pointer; }
-.block-check input { width: 16px; height: 16px; accent-color: var(--green); }
-.log-strip { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-.log-strip .field { min-width: 110px; }
-.log-strip label { color: #86efac; }
-.sub-panel { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px; margin-top: 6px; }
-.sub-panel-title { font-size: 0.74rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
-.modal-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-.check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
-.check-row input { width: 17px; height: 17px; accent-color: var(--green); }
-.hint-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --surface-3: #162032;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --run: #10b981;
+    --cycle: #3b82f6;
+    --climb: #f59e0b;
+    --strength: #ec4899;
+    --accent: #38bdf8;
+    --danger: #ef4444;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.4; }
+  .app { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  h1 { margin: 0; font-size: 1.3rem; color: var(--accent); }
+  .sub { font-size: 0.82rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { cursor: pointer; border: none; border-radius: 7px; padding: 8px 12px; font-weight: 600; font-size: 0.84rem; transition: 0.15s; }
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-sync { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.5); }
+  .btn-sync:hover { background: rgba(34, 197, 94, 0.3); }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-climb { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .btn-climb:hover { background: rgba(245, 158, 11, 0.28); }
+  .btn-run { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+  .btn-run:hover { background: rgba(16, 185, 129, 0.28); }
+  .btn-cycle { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.45); }
+  .btn-cycle:hover { background: rgba(59, 130, 246, 0.28); }
+  .btn-strength { background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.45); }
+  .btn-strength:hover { background: rgba(236, 72, 153, 0.28); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+  .cal-bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  .month-title { font-size: 1.15rem; font-weight: 700; min-width: 160px; text-align: center; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--muted); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .dow { text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+  .day-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 118px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+  .day-cell.other-month { opacity: 0.42; }
+  .day-cell.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .day-top { display: flex; justify-content: space-between; align-items: center; }
+  .day-num { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+  .day-cell.today .day-num { color: var(--accent); }
+  .add-mini { background: transparent; color: var(--muted); padding: 1px 6px; font-size: 0.95rem; border-radius: 4px; }
+  .add-mini:hover { background: var(--surface-2); color: var(--text); }
+
+  .event-pill { border-radius: 6px; padding: 5px 7px; font-size: 0.78rem; cursor: pointer; background: var(--surface-2); border-left: 4px solid var(--accent); display: flex; flex-direction: column; gap: 2px; transition: 0.12s; }
+  .event-pill:hover { filter: brightness(1.12); }
+  .event-pill.done { opacity: 0.65; }
+  .event-pill.done .pill-title { text-decoration: line-through; }
+  .event-pill[data-sport="Running"] { border-left-color: var(--run); }
+  .event-pill[data-sport="Cycling"] { border-left-color: var(--cycle); }
+  .event-pill[data-sport="Climbing"] { border-left-color: var(--climb); }
+  .event-pill[data-sport="Strength"] { border-left-color: var(--strength); }
+  .pill-meta { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+  @media (max-width: 780px) {
+    .calendar-grid { grid-template-columns: 1fr; }
+    .dow { display: none; }
+    .day-cell { min-height: auto; }
+    .day-cell.other-month { display: none; }
+  }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 780px; max-height: 94vh; overflow-y: auto; padding: 18px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .modal-header h2 { margin: 0; font-size: 1.1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 125px; }
+  label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; font-size: 0.88rem; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
+
+  /* Sport-Specific Template Launcher */
+  .tpl-section { background: var(--surface-3); border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 12px; }
+  .tpl-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tpl-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Exercise Block Cards */
+  .block-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 11px; margin-bottom: 10px; }
+  .block-card.checked { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.06); }
+  .block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .block-badge { font-size: 0.76rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+  .badge-Climbing { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+  .badge-Running { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+  .badge-Cycling { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+  .badge-Strength { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
+
+  .block-check { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; color: var(--green); cursor: pointer; }
+  .block-check input { width: 16px; height: 16px; accent-color: var(--green); }
+
+  .log-strip { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .log-strip .field { min-width: 110px; }
+  .log-strip label { color: #86efac; }
+
+  .sub-panel { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px; margin-top: 6px; }
+  .sub-panel-title { font-size: 0.74rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+
+  .modal-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+  .check-row input { width: 17px; height: 17px; accent-color: var(--green); }
+  .hint-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+  .status-msg { font-size: 0.8rem; color: var(--muted); margin-top: 6px; min-height: 18px; }
 </style>
 </head>
 <body>
@@ -123,6 +138,7 @@ textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
       <button class="btn-primary" onclick="openNewModal()">+ Plan Session</button>
       <button id="btnSyncIcu" class="btn-sync" onclick="syncToIntervalsICU()">Sync to Intervals.icu</button>
       <button class="btn-secondary" onclick="openApiModal()">API Key</button>
+      <button class="btn-secondary" onclick="exportICS()">Export .ics</button>
       <button class="btn-secondary" onclick="exportBackup()">Export Backup (.json)</button>
       <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
       <input id="importFile" type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
@@ -144,11 +160,11 @@ textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
     </div>
   </div>
 
-  <div id="calendarGrid" class="calendar-grid"></div>
+  <div class="calendar-grid" id="calendarGrid"></div>
 </div>
 
 <!-- API Key Modal -->
-<div id="apiModalBackdrop" class="modal-backdrop">
+<div class="modal-backdrop" id="apiModal">
   <div class="modal" style="max-width:460px;">
     <div class="modal-header">
       <h2>Intervals.icu API Settings</h2>
@@ -157,7 +173,7 @@ textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
     <div class="hint-box">
       1. Open Intervals.icu → Settings.<br>
       2. Scroll to Developer Settings and copy your API Key.<br>
-      3. Paste it below. It stays saved locally on this device only.
+      3. Paste it below. It stays saved locally on this device only (never in GitHub).
     </div>
     <div class="row">
       <div class="field">
@@ -165,28 +181,31 @@ textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
         <input id="fApiKey" type="password" placeholder="Paste Intervals.icu API Key">
       </div>
     </div>
+    <div id="apiStatus" class="status-msg"></div>
     <div class="modal-footer">
-      <button class="btn-danger btn-sm" onclick="clearApiKey()">Clear Key</button>
+      <button type="button" class="btn-danger btn-sm" onclick="clearApiKey()">Clear Key</button>
       <div style="display:flex; gap:8px;">
-        <button class="btn-secondary" onclick="closeApiModal()">Cancel</button>
-        <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+        <button type="button" class="btn-secondary" onclick="closeApiModal()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveApiKey()">Save Key</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Session Editor Modal -->
-<div id="sessionModalBackdrop" class="modal-backdrop">
+<!-- Edit / Create / Reschedule Modal -->
+<div class="modal-backdrop" id="sessionModal">
   <div class="modal">
     <div class="modal-header">
-      <h2 id="modalHeading">Plan Training Session</h2>
-      <button class="btn-secondary btn-sm" onclick="closeSessionModal()">Close</button>
+      <h2 id="modalTitle">Plan Training Session</h2>
+      <button class="btn-secondary btn-sm" onclick="closeModal()">Close</button>
     </div>
-    <input type="hidden" id="fId">
+
+    <input type="hidden" id="editId">
+
     <div class="row">
       <div class="field" style="flex:2;">
         <label>Session Title</label>
-        <input id="fTitle" type="text" placeholder="e.g., Spraywall & Max Hangs">
+        <input id="fTitle" type="text" placeholder="e.g., Threshold Run or Spraywall + Hangs">
       </div>
       <div class="field">
         <label>Sport (Switches Templates Below)</label>
@@ -198,6 +217,8 @@ textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
         </select>
       </div>
     </div>
+
+    <!-- Calendar Rescheduling: Edit Date & Time -->
     <div class="row">
       <div class="field">
         <label>Date (Reschedule)</label>
@@ -205,7 +226,7 @@ textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
       </div>
       <div class="field">
         <label>Start Time</label>
-        <input id="fTime" type="time">
+        <input id="fTime" type="time" value="17:30">
       </div>
       <div class="field">
         <label>Est. Total Duration</label>
@@ -213,26 +234,32 @@ textarea { min-height: 75px; font-size: 0.85rem; resize: vertical; }
       </div>
     </div>
 
-    <div id="tplLauncher" class="tpl-section"></div>
+    <!-- Dynamic Sport-Specific Template Buttons -->
+    <div class="tpl-section" id="tplLauncher"></div>
+
+    <!-- Dynamic Exercise Blocks Container -->
     <div id="blocksContainer"></div>
 
+    <!-- Session-level Notes & Completion -->
     <div class="row" style="margin-top:10px;">
       <div class="field">
         <label>Overall Session Notes / Conditions / General Comments</label>
-        <textarea id="fNotes" placeholder="How did the session feel?"></textarea>
+        <textarea id="fNotes" style="min-height:60px;" placeholder="Skin feel, energy level, weather, or extra notes..."></textarea>
       </div>
     </div>
 
+    <label class="check-row">
+      <input id="fCompleted" type="checkbox">
+      Mark entire session as completed
+    </label>
+
     <div class="modal-footer">
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-        <label class="check-row">
-          <input id="fCompleted" type="checkbox"> Mark entire session as completed
-        </label>
-        <button id="btnDelete" type="button" class="btn-danger btn-sm" onclick="deleteSession()">Delete</button>
-        <button id="btnDuplicate" type="button" class="btn-secondary btn-sm" onclick="duplicateSession()">Duplicate (+7d)</button>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btnDelete" class="btn-danger btn-sm" onclick="deleteSession()">Delete</button>
+        <button type="button" id="btnDuplicate" class="btn-secondary btn-sm" onclick="duplicateSession()">Duplicate (+7d)</button>
       </div>
       <div style="display:flex; gap:8px;">
-        <button type="button" class="btn-secondary" onclick="closeSessionModal()">Cancel</button>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
         <button type="button" class="btn-primary" onclick="saveSession()">Save Session</button>
       </div>
     </div>
@@ -245,16 +272,6 @@ const API_STORAGE_KEY = 'intervals_icu_api_key';
 let currentViewDate = new Date();
 let sessions = loadSessions();
 let modalBlocks = [];
-
-function escapeHtml(str) {
-  if (str === null || str === undefined) return '';
-  return String(str)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
-    .replace(/'/g, ''');
-}
 
 function loadSessions() {
   try {
@@ -296,16 +313,48 @@ function loadSessions() {
         { id: 'b4', sport: 'Running', type: 'run_intervals', done: false, intervalType: 'Strides', reps: '6', workUnit: 'Distance (m)', workVal: '100', restType: 'Walk', restUnit: 'Time', restVal: '60s', logWeight: '', logMoves: '', logComment: '' },
         { id: 'b5', sport: 'Running', type: 'run_cooldown', done: false, cooldownTime: '10m', logWeight: '', logMoves: '', logComment: '' }
       ]
+    },
+    {
+      id: 's_demo_3',
+      title: 'Running-Specific Lower & Upper',
+      sport: 'Strength',
+      date: fmt(2),
+      time: '18:00',
+      duration: '55m',
+      notes: '',
+      completed: false,
+      blocks: [
+        { id: 'b6', sport: 'Strength', type: 'str_lower', done: false, exercise: 'Bulgarian Split Squat', sets: '3', reps: '8/leg', weight: '20kg', rest: '90s', logWeight: '', logMoves: '', logComment: '' },
+        { id: 'b7', sport: 'Strength', type: 'str_upper', done: false, exercise: 'Overhead Press', sets: '3', reps: '8', weight: '35kg', rest: '90s', logWeight: '', logMoves: '', logComment: '' }
+      ]
+    },
+    {
+      id: 's_demo_4',
+      title: 'Gravel Endurance Ride',
+      sport: 'Cycling',
+      date: fmt(4),
+      time: '09:00',
+      duration: '120m',
+      notes: '',
+      completed: false,
+      blocks: [
+        { id: 'b8', sport: 'Cycling', type: 'bike_ride', done: false, terrain: 'Gravel', kms: '45', intensity: '6', logWeight: '', logMoves: '', logComment: '' }
+      ]
     }
   ];
 }
 
 function saveAll() {
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); } catch (e) {}
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+  } catch (e) {}
 }
 
 function toDateStr(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 function changeMonth(delta) {
@@ -321,10 +370,12 @@ function goToday() {
 function renderCalendar() {
   const grid = document.getElementById('calendarGrid');
   grid.innerHTML = '';
+
   const year = currentViewDate.getFullYear();
   const month = currentViewDate.getMonth();
   const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   document.getElementById('monthLabel').textContent = `${monthNames[month]} ${year}`;
+
   const dows = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   dows.forEach(d => {
     const el = document.createElement('div');
@@ -332,9 +383,11 @@ function renderCalendar() {
     el.textContent = d;
     grid.appendChild(el);
   });
+
   const firstDay = new Date(year, month, 1);
   let startOffset = firstDay.getDay() - 1;
   if (startOffset < 0) startOffset = 6;
+
   const startDate = new Date(year, month, 1 - startOffset);
   const todayStr = toDateStr(new Date());
 
@@ -343,6 +396,7 @@ function renderCalendar() {
     cellDate.setDate(startDate.getDate() + i);
     const dateStr = toDateStr(cellDate);
     const isOtherMonth = cellDate.getMonth() !== month;
+
     const cell = document.createElement('div');
     cell.className = 'day-cell' + (isOtherMonth ? ' other-month' : '') + (dateStr === todayStr ? ' today' : '');
 
@@ -359,388 +413,55 @@ function renderCalendar() {
     top.appendChild(addBtn);
     cell.appendChild(top);
 
-    const daySessions = sessions.filter(s => s.date === dateStr).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    const daySessions = sessions
+      .filter(s => s.date === dateStr)
+      .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
     daySessions.forEach(s => {
       const totalBlocks = (s.blocks || []).length;
       const doneBlocks = (s.blocks || []).filter(b => b.done).length;
       const progressTxt = totalBlocks > 0 ? ` (${doneBlocks}/${totalBlocks})` : '';
+
       const pill = document.createElement('div');
       pill.className = 'event-pill' + (s.completed ? ' done' : '');
       pill.setAttribute('data-sport', s.sport);
       pill.onclick = () => openEditModal(s.id);
-      pill.innerHTML = `<div class="pill-title" style="font-weight:600;">${s.completed ? '✓ ' : ''}${escapeHtml(s.title)}${progressTxt}</div><div class="pill-meta"><span>${escapeHtml(s.sport)} • ${escapeHtml(s.time || '')}</span><span>${escapeHtml(s.duration || '')}</span></div>`;
+      pill.innerHTML = `
+        <div class="pill-title" style="font-weight:600;">${s.completed ? '✓ ' : ''}${escapeHtml(s.title)}${progressTxt}</div>
+        <div class="pill-meta">
+          <span>${escapeHtml(s.sport)} • ${escapeHtml(s.time || '')}</span>
+          <span>${escapeHtml(s.duration || '')}</span>
+        </div>
+      `;
       cell.appendChild(pill);
     });
+
     grid.appendChild(cell);
   }
 }
 
-function renderTemplateLauncher() {
-  const sport = document.getElementById('fSport').value;
-  const launcher = document.getElementById('tplLauncher');
-  if (sport === 'Climbing') {
-    launcher.innerHTML = `<div class="tpl-title" style="color:#fbbf24;">+ Add Climbing Exercise Block</div><div class="tpl-grid"><button type="button" class="btn-climb btn-sm" onclick="addBlock('spraywall')">+ Spraywall Cycle</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('campus')">+ Campus Board</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('hanging')">+ Hanging Exercise</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('pullups')">+ Pull-Ups</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('statodynamic')">+ Stato-Dynamic</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('easyboulder')">+ Easy Bouldering</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('projectboulder')">+ Project Bouldering</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('outdoor')">+ Outdoor Climbing</button><button type="button" class="btn-climb btn-sm" onclick="addBlock('core')">+ Core</button><button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button></div>`;
-  } else if (sport === 'Running') {
-    launcher.innerHTML = `<div class="tpl-title" style="color:#34d399;">+ Add Running Workout Block</div><div class="tpl-grid"><button type="button" class="btn-run btn-sm" onclick="addBlock('run_easy')">+ Easy Run</button><button type="button" class="btn-run btn-sm" onclick="addBlock('run_threshold')">+ Threshold Run</button><button type="button" class="btn-run btn-sm" onclick="addBlock('run_intervals')">+ Intervals</button><button type="button" class="btn-run btn-sm" onclick="addBlock('run_cooldown')">+ Cooldown</button><button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button></div>`;
-  } else if (sport === 'Cycling') {
-    launcher.innerHTML = `<div class="tpl-title" style="color:#60a5fa;">+ Add Cycling Workout Block</div><div class="tpl-grid"><button type="button" class="btn-cycle btn-sm" onclick="addBlock('bike_ride')">+ Bike Session (Gravel / Road)</button><button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button></div>`;
-  } else if (sport === 'Strength') {
-    launcher.innerHTML = `<div class="tpl-title" style="color:#f472b6;">+ Add Strength Training Block</div><div class="tpl-grid"><button type="button" class="btn-strength btn-sm" onclick="addBlock('str_upper')">+ Upper Body</button><button type="button" class="btn-strength btn-sm" onclick="addBlock('str_lower')">+ Lower Body</button><button type="button" class="btn-strength btn-sm" onclick="addBlock('core')">+ Core</button><button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button></div>`;
-  }
-}
-
-function createDefaultBlock(type) {
-  const sport = document.getElementById('fSport').value;
-  const base = { id: 'b_' + Date.now() + '_' + Math.floor(Math.random() * 10000), sport, type, done: false, logWeight: '', logMoves: '', logComment: '' };
-  switch (type) {
-    case 'spraywall': return { ...base, sport: 'Climbing', moves: '10', difficulty: 'Medium', customOption: 'Normal', reps: '4', restTime: '2m' };
-    case 'campus': return { ...base, sport: 'Climbing', barOrder: '1-4-6-9', barSize: 'Standard', execution: 'Normal', reps: '4' };
-    case 'hanging': return { ...base, sport: 'Climbing', arms: '2', addedWeight: '+0kg', position: 'Extended', timePerHand: '10s' };
-    case 'pullups': return { ...base, sport: 'Climbing', reps: '5', sets: '4', addedWeight: '+0kg', pauseComment: '' };
-    case 'statodynamic': return { ...base, sport: 'Climbing', staticSeconds: '5s', staticWeight: '+0kg', staticArms: 'Both arms', dynamicType: 'Fast pullups', fastPullupReps: '5', campusOrder: '1-4-6-9' };
-    case 'easyboulder': return { ...base, sport: 'Climbing', timeFrame: '30m', planComment: '' };
-    case 'projectboulder': return { ...base, sport: 'Climbing', level: 'Hard', timeSpent: '45m' };
-    case 'outdoor': return { ...base, sport: 'Climbing', planComment: '' };
-    case 'run_easy': return { ...base, sport: 'Running', metricType: 'Minutes', metricValue: '40m' };
-    case 'run_threshold': return { ...base, sport: 'Running', pace: '4:15/km', distance: '5 km', zone: 'Z4' };
-    case 'run_intervals': return { ...base, sport: 'Running', intervalType: 'Strides', reps: '6', workUnit: 'Distance (m)', workVal: '100', restType: 'Walk', restUnit: 'Time', restVal: '60s' };
-    case 'run_cooldown': return { ...base, sport: 'Running', cooldownTime: '10m' };
-    case 'bike_ride': return { ...base, sport: 'Cycling', terrain: 'Road', kms: '40', intensity: '6' };
-    case 'str_upper': return { ...base, sport: 'Strength', exercise: 'Push-Ups', customExercise: '', sets: '3', reps: '10', weight: '', rest: '90s' };
-    case 'str_lower': return { ...base, sport: 'Strength', exercise: 'Bodyweight Squats', customExercise: '', sets: '3', reps: '12', weight: '', rest: '90s' };
-    case 'core': return { ...base, coreType: 'plank', holdSeconds: '45s', reps: '3', sets: '3', coreComment: '' };
-    case 'custom': return { ...base, customType: '', customDescription: '' };
-    default: return base;
-  }
-}
-
-function addBlock(type) { modalBlocks.push(createDefaultBlock(type)); renderBlocks(); }
-function removeBlock(idx) { modalBlocks.splice(idx, 1); renderBlocks(); }
-function moveBlock(idx, dir) {
-  const target = idx + dir;
-  if (target < 0 || target >= modalBlocks.length) return;
-  const tmp = modalBlocks[idx];
-  modalBlocks[idx] = modalBlocks[target];
-  modalBlocks[target] = tmp;
-  renderBlocks();
-}
-function updateBlockField(idx, field, value) {
-  modalBlocks[idx][field] = value;
-  if (['done', 'dynamicType', 'metricType', 'workUnit', 'restUnit', 'exercise', 'coreType'].includes(field)) renderBlocks();
-}
-function getBlockLabel(b) {
-  const map = { spraywall: 'Spraywall Cycle', campus: 'Campus Board Exercise', hanging: 'Hanging Exercise', pullups: 'Pull-Ups', statodynamic: 'Stato-Dynamic', easyboulder: 'Easy Bouldering', projectboulder: 'Project Bouldering', outdoor: 'Outdoor Climbing', run_easy: 'Easy Run', run_threshold: 'Threshold Run', run_intervals: 'Run Intervals', run_cooldown: 'Cooldown', bike_ride: 'Cycling Ride', str_upper: 'Upper Body Strength', str_lower: 'Lower Body Strength', core: 'Core', custom: 'Custom Workout' };
-  return map[b.type] || 'Exercise Block';
-}
-
-function renderBlocks() {
-  const container = document.getElementById('blocksContainer');
-  container.innerHTML = '';
-  if (modalBlocks.length === 0) {
-    container.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.84rem; padding:14px; border:1px dashed var(--border); border-radius:8px;">No exercise blocks added yet. Pick a template above to build your session.</div>`;
-    return;
-  }
-  const upperExercises = ['Push-Ups','Incline Push-Ups','Dumbbell Shoulder Press','Dumbbell Row','Band Pull-Aparts','Bicep Curls','Tricep Dips (Bench/Chair)','Bench Press','Overhead Press','Barbell / Dumbbell Row','Pull-Ups / Lat Pulldown','Dips','Incline Dumbbell Press','Face Pulls','Bicep Curls + Tricep Extensions','Custom (Type below)'];
-  const lowerExercises = ['Bodyweight Squats','Goblet Squat','Forward / Reverse Lunges','Glute Bridge','Double-Leg Calf Raises','Step-Ups (Low/Medium Box)','Wall Sit','Bulgarian Split Squat','Single-Leg Romanian Deadlift (RDL)','Weighted Step-Ups (High Box)','Single-Leg Calf Raises (Straight & Bent Knee)','Trap Bar Deadlift','Hip Thrusts / Single-Leg Glute Bridge','Copenhagen Adductor Plank','Tibialis Raises','Custom (Type below)'];
-
-  modalBlocks.forEach((b, idx) => {
-    const card = document.createElement('div');
-    card.className = 'block-card' + (b.done ? ' checked' : '');
-    const badgeSport = b.sport || document.getElementById('fSport').value;
-    let specificHtml = '';
-
-    if (b.type === 'spraywall') {
-      specificHtml = `<div class="row"><div class="field"><label>Number of Moves</label><input type="text" value="${escapeHtml(b.moves)}" oninput="updateBlockField(${idx}, 'moves', this.value)"></div><div class="field"><label>Difficulty</label><select onchange="updateBlockField(${idx}, 'difficulty', this.value)">${['Easy','Medium','Hard'].map(o => `<option value="${o}" ${b.difficulty===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field"><label>Custom Option</label><select onchange="updateBlockField(${idx}, 'customOption', this.value)">${['Normal','One leg - L','One leg - R','Freeze move','Campus'].map(o => `<option value="${o}" ${b.customOption===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field"><label>Repetitions</label><input type="text" value="${escapeHtml(b.reps)}" oninput="updateBlockField(${idx}, 'reps', this.value)"></div><div class="field"><label>Rest Time</label><input type="text" value="${escapeHtml(b.restTime)}" oninput="updateBlockField(${idx}, 'restTime', this.value)"></div></div>`;
-    } else if (b.type === 'campus') {
-      specificHtml = `<div class="row"><div class="field" style="flex:2;"><label>Wooden Bar Order</label><input type="text" value="${escapeHtml(b.barOrder)}" oninput="updateBlockField(${idx}, 'barOrder', this.value)"></div><div class="field"><label>Bar Size</label><select onchange="updateBlockField(${idx}, 'barSize', this.value)">${['Small','Standard','Juggy'].map(o => `<option value="${o}" ${b.barSize===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field"><label>Execution</label><select onchange="updateBlockField(${idx}, 'execution', this.value)">${['Slow','Normal','Fast'].map(o => `<option value="${o}" ${b.execution===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field"><label>Reps</label><input type="text" value="${escapeHtml(b.reps)}" oninput="updateBlockField(${idx}, 'reps', this.value)"></div></div>`;
-    } else if (b.type === 'hanging') {
-      specificHtml = `<div class="row"><div class="field"><label>Arms</label><select onchange="updateBlockField(${idx}, 'arms', this.value)"><option value="1" ${b.arms==='1'?'selected':''}>1 Arm</option><option value="2" ${b.arms==='2'?'selected':''}>2 Arms</option></select></div><div class="field"><label>Added Weight</label><input type="text" value="${escapeHtml(b.addedWeight)}" oninput="updateBlockField(${idx}, 'addedWeight', this.value)"></div><div class="field"><label>Position</label><select onchange="updateBlockField(${idx}, 'position', this.value)">${['Extended','120°','90°','Full-lock'].map(o => `<option value="${o}" ${b.position===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field"><label>Time / Hand</label><input type="text" value="${escapeHtml(b.timePerHand)}" oninput="updateBlockField(${idx}, 'timePerHand', this.value)"></div></div>`;
-    } else if (b.type === 'pullups') {
-      specificHtml = `<div class="row"><div class="field"><label>Reps</label><input type="text" value="${escapeHtml(b.reps)}" oninput="updateBlockField(${idx}, 'reps', this.value)"></div><div class="field"><label>Sets</label><input type="text" value="${escapeHtml(b.sets)}" oninput="updateBlockField(${idx}, 'sets', this.value)"></div><div class="field"><label>Added Weight</label><input type="text" value="${escapeHtml(b.addedWeight)}" oninput="updateBlockField(${idx}, 'addedWeight', this.value)"></div></div><div class="row"><div class="field"><label>Pause Comments</label><input type="text" value="${escapeHtml(b.pauseComment)}" oninput="updateBlockField(${idx}, 'pauseComment', this.value)"></div></div>`;
-    } else if (b.type === 'statodynamic') {
-      const isPullups = b.dynamicType === 'Fast pullups';
-      const dynInput = isPullups
-        ? `<div class="field"><label>Fast Pull-Ups (Reps)</label><input type="text" value="${escapeHtml(b.fastPullupReps)}" oninput="updateBlockField(${idx}, 'fastPullupReps', this.value)"></div>`
-        : `<div class="field"><label>Campus Order</label><input type="text" value="${escapeHtml(b.campusOrder)}" oninput="updateBlockField(${idx}, 'campusOrder', this.value)"></div>`;
-      specificHtml = `<div class="sub-panel"><div class="sub-panel-title">Part 1: Static Hold</div><div class="row" style="margin-bottom:0;"><div class="field"><label>Seconds</label><input type="text" value="${escapeHtml(b.staticSeconds)}" oninput="updateBlockField(${idx}, 'staticSeconds', this.value)"></div><div class="field"><label>Added Weight</label><input type="text" value="${escapeHtml(b.staticWeight)}" oninput="updateBlockField(${idx}, 'staticWeight', this.value)"></div><div class="field"><label>Arms</label><select onchange="updateBlockField(${idx}, 'staticArms', this.value)"><option value="One arm" ${b.staticArms==='One arm'?'selected':''}>One arm</option><option value="Both arms" ${b.staticArms==='Both arms'?'selected':''}>Both arms</option></select></div></div></div><div class="sub-panel"><div class="sub-panel-title">Part 2: Dynamic</div><div class="row" style="margin-bottom:0;"><div class="field"><label>Mode</label><select onchange="updateBlockField(${idx}, 'dynamicType', this.value)"><option value="Fast pullups" ${isPullups?'selected':''}>Fast pullups</option><option value="Fast campusboard" ${!isPullups?'selected':''}>Fast campusboard</option></select></div>${dynInput}</div></div>`;
-    } else if (b.type === 'easyboulder') {
-      specificHtml = `<div class="row"><div class="field" style="max-width:180px;"><label>Time Frame</label><input type="text" value="${escapeHtml(b.timeFrame)}" oninput="updateBlockField(${idx}, 'timeFrame', this.value)"></div><div class="field"><label>Comment</label><input type="text" value="${escapeHtml(b.planComment)}" oninput="updateBlockField(${idx}, 'planComment', this.value)"></div></div>`;
-    } else if (b.type === 'projectboulder') {
-      specificHtml = `<div class="row"><div class="field"><label>Level</label><select onchange="updateBlockField(${idx}, 'level', this.value)">${['Medium','Hard','Impossible'].map(o => `<option value="${o}" ${b.level===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field"><label>Time Spent</label><input type="text" value="${escapeHtml(b.timeSpent)}" oninput="updateBlockField(${idx}, 'timeSpent', this.value)"></div></div>`;
-    } else if (b.type === 'outdoor') {
-      specificHtml = `<div class="row"><div class="field"><label>Comments</label><textarea style="min-height:65px;" oninput="updateBlockField(${idx}, 'planComment', this.value)">${escapeHtml(b.planComment)}</textarea></div></div>`;
-    } else if (b.type === 'run_easy') {
-      specificHtml = `<div class="row"><div class="field"><label>Measure By</label><select onchange="updateBlockField(${idx}, 'metricType', this.value)"><option value="Minutes" ${b.metricType==='Minutes'?'selected':''}>Minutes</option><option value="Distance" ${b.metricType==='Distance'?'selected':''}>Distance</option></select></div><div class="field" style="flex:2;"><label>${b.metricType === 'Distance' ? 'Distance' : 'Duration'}</label><input type="text" value="${escapeHtml(b.metricValue)}" oninput="updateBlockField(${idx}, 'metricValue', this.value)"></div></div>`;
-    } else if (b.type === 'run_threshold') {
-      specificHtml = `<div class="row"><div class="field"><label>Target Pace</label><input type="text" value="${escapeHtml(b.pace)}" oninput="updateBlockField(${idx}, 'pace', this.value)"></div><div class="field"><label>Distance</label><input type="text" value="${escapeHtml(b.distance)}" oninput="updateBlockField(${idx}, 'distance', this.value)"></div><div class="field"><label>Zone</label><select onchange="updateBlockField(${idx}, 'zone', this.value)"><option value="Z4" ${b.zone==='Z4'?'selected':''}>Z4 (Threshold)</option><option value="Z5" ${b.zone==='Z5'?'selected':''}>Z5 (VO2)</option></select></div></div>`;
-    } else if (b.type === 'run_intervals') {
-      specificHtml = `<div class="row"><div class="field"><label>Type</label><select onchange="updateBlockField(${idx}, 'intervalType', this.value)">${['Strides','Cadence','Uphill','Pace'].map(o => `<option value="${o}" ${b.intervalType===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field" style="max-width:110px;"><label>Reps</label><input type="text" value="${escapeHtml(b.reps)}" oninput="updateBlockField(${idx}, 'reps', this.value)"></div><div class="field"><label>Work Unit</label><select onchange="updateBlockField(${idx}, 'workUnit', this.value)"><option value="Minutes" ${b.workUnit==='Minutes'?'selected':''}>Minutes</option><option value="Distance (m)" ${b.workUnit==='Distance (m)'?'selected':''}>Distance (m)</option></select></div><div class="field"><label>Work Val</label><input type="text" value="${escapeHtml(b.workVal)}" oninput="updateBlockField(${idx}, 'workVal', this.value)"></div></div><div class="row"><div class="field"><label>Rest Type</label><select onchange="updateBlockField(${idx}, 'restType', this.value)">${['Walk','Jog','Standing'].map(o => `<option value="${o}" ${b.restType===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="field"><label>Rest Unit</label><select onchange="updateBlockField(${idx}, 'restUnit', this.value)"><option value="Time" ${b.restUnit==='Time'?'selected':''}>Time</option><option value="Distance (m)" ${b.restUnit==='Distance (m)'?'selected':''}>Distance (m)</option></select></div><div class="field"><label>Rest Val</label><input type="text" value="${escapeHtml(b.restVal)}" oninput="updateBlockField(${idx}, 'restVal', this.value)"></div></div>`;
-    } else if (b.type === 'run_cooldown') {
-      specificHtml = `<div class="row"><div class="field" style="max-width:200px;"><label>Cooldown Duration</label><input type="text" value="${escapeHtml(b.cooldownTime)}" oninput="updateBlockField(${idx}, 'cooldownTime', this.value)"></div></div>`;
-    } else if (b.type === 'bike_ride') {
-      specificHtml = `<div class="row"><div class="field"><label>Terrain</label><select onchange="updateBlockField(${idx}, 'terrain', this.value)"><option value="Road" ${b.terrain==='Road'?'selected':''}>Road</option><option value="Gravel" ${b.terrain==='Gravel'?'selected':''}>Gravel</option></select></div><div class="field"><label>Distance (km)</label><input type="text" value="${escapeHtml(b.kms)}" oninput="updateBlockField(${idx}, 'kms', this.value)"></div><div class="field"><label>Intensity (1-10)</label><input type="text" value="${escapeHtml(b.intensity)}" oninput="updateBlockField(${idx}, 'intensity', this.value)"></div></div>`;
-    } else if (b.type === 'str_upper' || b.type === 'str_lower') {
-      const list = b.type === 'str_upper' ? upperExercises : lowerExercises;
-      specificHtml = `<div class="row"><div class="field" style="flex:2;"><label>Exercise</label><select onchange="updateBlockField(${idx}, 'exercise', this.value)">${list.map(o => `<option value="${o}" ${b.exercise===o?'selected':''}>${o}</option>`).join('')}</select></div>${b.exercise === 'Custom (Type below)' ? `<div class="field" style="flex:2;"><label>Custom Exercise Name</label><input type="text" value="${escapeHtml(b.customExercise)}" oninput="updateBlockField(${idx}, 'customExercise', this.value)"></div>` : ''}</div><div class="row"><div class="field"><label>Sets</label><input type="text" value="${escapeHtml(b.sets)}" oninput="updateBlockField(${idx}, 'sets', this.value)"></div><div class="field"><label>Reps</label><input type="text" value="${escapeHtml(b.reps)}" oninput="updateBlockField(${idx}, 'reps', this.value)"></div><div class="field"><label>Weight</label><input type="text" value="${escapeHtml(b.weight)}" oninput="updateBlockField(${idx}, 'weight', this.value)"></div><div class="field"><label>Rest</label><input type="text" value="${escapeHtml(b.rest)}" oninput="updateBlockField(${idx}, 'rest', this.value)"></div></div>`;
-    } else if (b.type === 'core') {
-      specificHtml = `<div class="row"><div class="field"><label>Core Mode</label><select onchange="updateBlockField(${idx}, 'coreType', this.value)"><option value="plank" ${b.coreType==='plank'?'selected':''}>Plank / Hold</option><option value="reps" ${b.coreType==='reps'?'selected':''}>Reps & Sets</option></select></div>${b.coreType === 'plank' ? `<div class="field"><label>Hold Time</label><input type="text" value="${escapeHtml(b.holdSeconds)}" oninput="updateBlockField(${idx}, 'holdSeconds', this.value)"></div><div class="field"><label>Sets</label><input type="text" value="${escapeHtml(b.sets)}" oninput="updateBlockField(${idx}, 'sets', this.value)"></div>` : `<div class="field"><label>Reps</label><input type="text" value="${escapeHtml(b.reps)}" oninput="updateBlockField(${idx}, 'reps', this.value)"></div><div class="field"><label>Sets</label><input type="text" value="${escapeHtml(b.sets)}" oninput="updateBlockField(${idx}, 'sets', this.value)"></div>`}<div class="field" style="flex:2;"><label>Exercise / Notes</label><input type="text" value="${escapeHtml(b.coreComment)}" oninput="updateBlockField(${idx}, 'coreComment', this.value)"></div></div>`;
-    } else if (b.type === 'custom') {
-      specificHtml = `<div class="row"><div class="field"><label>Custom Workout Type</label><input type="text" value="${escapeHtml(b.customType)}" oninput="updateBlockField(${idx}, 'customType', this.value)"></div><div class="field" style="flex:2;"><label>Details</label><input type="text" value="${escapeHtml(b.customDescription)}" oninput="updateBlockField(${idx}, 'customDescription', this.value)"></div></div>`;
-    }
-
-    card.innerHTML = `
-      <div class="block-head">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span class="block-badge badge-${escapeHtml(badgeSport)}">#${idx + 1} ${escapeHtml(getBlockLabel(b))}</span>
-          <label class="block-check"><input type="checkbox" ${b.done ? 'checked' : ''} onchange="updateBlockField(${idx}, 'done', this.checked)"> Done</label>
-        </div>
-        <div style="display:flex; gap:4px;">
-          <button type="button" class="btn-secondary btn-sm" onclick="moveBlock(${idx}, -1)" title="Move Up">↑</button>
-          <button type="button" class="btn-secondary btn-sm" onclick="moveBlock(${idx}, 1)" title="Move Down">↓</button>
-          <button type="button" class="btn-danger btn-sm" onclick="removeBlock(${idx})">Remove</button>
-        </div>
-      </div>
-      ${specificHtml}
-      <div class="log-strip">
-        <div class="field" style="max-width:130px;"><label>Actual Weight</label><input type="text" placeholder="e.g. +15kg" value="${escapeHtml(b.logWeight)}" oninput="updateBlockField(${idx}, 'logWeight', this.value)"></div>
-        <div class="field" style="max-width:140px;"><label>Actual Moves/Reps</label><input type="text" placeholder="e.g. 12 moves" value="${escapeHtml(b.logMoves)}" oninput="updateBlockField(${idx}, 'logMoves', this.value)"></div>
-        <div class="field" style="flex:2;"><label>Block Log / Feedback</label><input type="text" placeholder="How did this block go?" value="${escapeHtml(b.logComment)}" oninput="updateBlockField(${idx}, 'logComment', this.value)"></div>
-      </div>
-    `;
-    container.appendChild(card);
-  });
-}
-
-function openNewModal(dateStr = null) {
-  document.getElementById('modalHeading').textContent = 'Plan Training Session';
-  document.getElementById('fId').value = '';
-  document.getElementById('fTitle').value = '';
-  document.getElementById('fSport').value = 'Climbing';
-  document.getElementById('fDate').value = dateStr || toDateStr(new Date());
-  document.getElementById('fTime').value = '17:30';
-  document.getElementById('fDuration').value = '60m';
-  document.getElementById('fNotes').value = '';
-  document.getElementById('fCompleted').checked = false;
-  document.getElementById('btnDelete').style.display = 'none';
-  document.getElementById('btnDuplicate').style.display = 'none';
-  modalBlocks = [];
-  renderTemplateLauncher();
-  renderBlocks();
-  document.getElementById('sessionModalBackdrop').classList.add('open');
-}
-
-function openEditModal(id) {
-  const s = sessions.find(x => x.id === id);
-  if (!s) return;
-  document.getElementById('modalHeading').textContent = 'Edit Training Session';
-  document.getElementById('fId').value = s.id;
-  document.getElementById('fTitle').value = s.title || '';
-  document.getElementById('fSport').value = s.sport || 'Climbing';
-  document.getElementById('fDate').value = s.date || toDateStr(new Date());
-  document.getElementById('fTime').value = s.time || '';
-  document.getElementById('fDuration').value = s.duration || '';
-  document.getElementById('fNotes').value = s.notes || '';
-  document.getElementById('fCompleted').checked = !!s.completed;
-  document.getElementById('btnDelete').style.display = 'inline-block';
-  document.getElementById('btnDuplicate').style.display = 'inline-block';
-  modalBlocks = JSON.parse(JSON.stringify(s.blocks || []));
-  renderTemplateLauncher();
-  renderBlocks();
-  document.getElementById('sessionModalBackdrop').classList.add('open');
-}
-
-function closeSessionModal() {
-  document.getElementById('sessionModalBackdrop').classList.remove('open');
-}
-
-function saveSession() {
-  const id = document.getElementById('fId').value;
-  const sport = document.getElementById('fSport').value;
-  const title = document.getElementById('fTitle').value.trim() || `${sport} Session`;
-  const payload = {
-    id: id || ('s_' + Date.now()),
-    title,
-    sport,
-    date: document.getElementById('fDate').value,
-    time: document.getElementById('fTime').value,
-    duration: document.getElementById('fDuration').value.trim(),
-    notes: document.getElementById('fNotes').value.trim(),
-    completed: document.getElementById('fCompleted').checked,
-    blocks: modalBlocks
-  };
-  if (id) {
-    const idx = sessions.findIndex(x => x.id === id);
-    if (idx !== -1) sessions[idx] = payload;
-  } else {
-    sessions.push(payload);
-  }
-  saveAll();
-  closeSessionModal();
-  renderCalendar();
-}
-
-function deleteSession() {
-  const id = document.getElementById('fId').value;
-  if (!id) return;
-  sessions = sessions.filter(x => x.id !== id);
-  saveAll();
-  closeSessionModal();
-  renderCalendar();
-}
-
-function duplicateSession() {
-  const id = document.getElementById('fId').value;
-  const s = sessions.find(x => x.id === id);
-  if (!s) return;
-  const d = new Date(s.date + 'T00:00:00');
-  d.setDate(d.getDate() + 7);
-  const copy = JSON.parse(JSON.stringify(s));
-  copy.id = 's_' + Date.now();
-  copy.date = toDateStr(d);
-  copy.completed = false;
-  copy.blocks.forEach(b => { b.done = false; b.logWeight = ''; b.logMoves = ''; b.logComment = ''; });
-  sessions.push(copy);
-  saveAll();
-  closeSessionModal();
-  renderCalendar();
-}
-
 function openApiModal() {
   document.getElementById('fApiKey').value = window.localStorage.getItem(API_STORAGE_KEY) || '';
-  document.getElementById('apiModalBackdrop').classList.add('open');
+  document.getElementById('apiStatus').textContent = '';
+  document.getElementById('apiModal').classList.add('open');
 }
+
 function closeApiModal() {
-  document.getElementById('apiModalBackdrop').classList.remove('open');
+  document.getElementById('apiModal').classList.remove('open');
 }
+
 function saveApiKey() {
   const key = document.getElementById('fApiKey').value.trim();
+  if (!key) {
+    document.getElementById('apiStatus').textContent = 'Enter a key first or use Clear Key.';
+    return;
+  }
   window.localStorage.setItem(API_STORAGE_KEY, key);
   closeApiModal();
-  alert('API Key saved locally.');
+  alert('Intervals.icu API Key saved locally on this device.');
 }
+
 function clearApiKey() {
   window.localStorage.removeItem(API_STORAGE_KEY);
   document.getElementById('fApiKey').value = '';
-  alert('API Key cleared.');
-}
-
-function formatBlockSummary(b) {
-  switch (b.type) {
-    case 'spraywall': return `Spraywall: ${b.moves} moves (${b.difficulty}, ${b.customOption}) x${b.reps}, rest ${b.restTime}`;
-    case 'campus': return `Campus: ${b.barOrder} (${b.barSize}, ${b.execution}) x${b.reps}`;
-    case 'hanging': return `Hang: ${b.arms} arm(s), ${b.addedWeight}, ${b.position}, ${b.timePerHand}/hand`;
-    case 'pullups': return `Pull-Ups: ${b.sets}x${b.reps} (${b.addedWeight}) ${b.pauseComment}`;
-    case 'statodynamic': return `Stato-Dynamic: ${b.staticSeconds} hold (${b.staticWeight}, ${b.staticArms}) + ${b.dynamicType === 'Fast pullups' ? b.fastPullupReps + ' fast pull-ups' : 'campus ' + b.campusOrder}`;
-    case 'easyboulder': return `Easy Bouldering: ${b.timeFrame} ${b.planComment}`;
-    case 'projectboulder': return `Project Bouldering: ${b.level}, ${b.timeSpent}`;
-    case 'outdoor': return `Outdoor Climbing: ${b.planComment}`;
-    case 'run_easy': return `Easy Run: ${b.metricValue}`;
-    case 'run_threshold': return `Threshold Run: ${b.distance} @ ${b.pace} (${b.zone})`;
-    case 'run_intervals': return `Intervals (${b.intervalType}): ${b.reps}x ${b.workVal} (${b.workUnit}) / ${b.restVal} ${b.restType}`;
-    case 'run_cooldown': return `Cooldown: ${b.cooldownTime}`;
-    case 'bike_ride': return `Bike (${b.terrain}): ${b.kms} km, RPE ${b.intensity}/10`;
-    case 'str_upper':
-    case 'str_lower': {
-      const name = b.exercise === 'Custom (Type below)' ? b.customExercise : b.exercise;
-      return `${name}: ${b.sets}x${b.reps} ${b.weight ? '@ ' + b.weight : ''} (rest ${b.rest})`;
-    }
-    case 'core': return `Core (${b.coreType}): ${b.coreType === 'plank' ? b.holdSeconds + ' x' + b.sets : b.sets + 'x' + b.reps} ${b.coreComment}`;
-    case 'custom': return `${b.customType}: ${b.customDescription}`;
-    default: return getBlockLabel(b);
-  }
-}
-
-function parseDurationSecs(str) {
-  if (!str) return 3600;
-  const m = String(str).match(/(\d+)/);
-  return m ? parseInt(m[1], 10) * 60 : 3600;
-}
-
-async function syncToIntervalsICU() {
-  const apiKey = window.localStorage.getItem(API_STORAGE_KEY);
-  if (!apiKey) {
-    openApiModal();
-    return;
-  }
-  const btn = document.getElementById('btnSyncIcu');
-  const origText = btn.textContent;
-  btn.textContent = 'Syncing...';
-  btn.disabled = true;
-
-  const sportMap = { Running: 'Run', Cycling: 'Ride', Climbing: 'RockClimbing', Strength: 'WeightTraining' };
-  const todayStr = toDateStr(new Date());
-  const upcoming = sessions.filter(s => s.date >= todayStr);
-
-  if (upcoming.length === 0) {
-    alert('No upcoming sessions (today or later) found to sync.');
-    btn.textContent = origText;
-    btn.disabled = false;
-    return;
-  }
-
-  const events = upcoming.map(s => {
-    const lines = (s.blocks || []).map((b, i) => `${i + 1}. [${b.done ? 'x' : ' '}] ${formatBlockSummary(b)}${b.logComment ? ' — ' + b.logComment : ''}`);
-    if (s.notes) lines.push('\nNotes: ' + s.notes);
-    return {
-      category: 'WORKOUT',
-      start_date_local: `${s.date}T${s.time || '09:00'}:00`,
-      name: s.title,
-      type: sportMap[s.sport] || 'Workout',
-      moving_time: parseDurationSecs(s.duration),
-      description: lines.join('\n'),
-      external_id: s.id
-    };
-  });
-
-  try {
-    const auth = 'Basic ' + btoa('API_KEY:' + apiKey);
-    const res = await fetch('https://intervals.icu/api/v1/athlete/0/events/bulk?upsert=true', {
-      method: 'POST',
-      headers: { 'Authorization': auth, 'Content-Type': 'application/json' },
-      body: JSON.stringify(events)
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    alert(`Synced ${events.length} upcoming session(s) to Intervals.icu!`);
-  } catch (err) {
-    alert('Sync failed: ' + err.message + '. Check your API key or network connection.');
-  } finally {
-    btn.textContent = origText;
-    btn.disabled = false;
-  }
-}
-
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(sessions, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `4sport-planner-backup-${toDateStr(new Date())}.json`;
-  a.click();
-}
-
-function importBackup(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (Array.isArray(data)) {
-        sessions = data;
-        saveAll();
-        renderCalendar();
-        alert(`Imported ${sessions.length} sessions.`);
-      } else {
-        alert('Invalid backup file format.');
-      }
-    } catch (err) {
-      alert('Could not read JSON file.');
-    }
-  };
-  reader.readAsText(file);
-  event.target.value = '';
-}
-
-renderCalendar();
-</script>
-</body>
-</html>
+  document.get

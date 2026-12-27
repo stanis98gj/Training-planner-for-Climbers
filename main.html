@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="4-Sport Planner">
-<title>4-Sport & Climbing Training Planner v4</title>
+<title>4-Sport &amp; Climbing Training Planner v4</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -34,10 +32,10 @@
   button { cursor: pointer; border: none; border-radius: 7px; padding: 8px 12px; font-weight: 600; font-size: 0.84rem; transition: 0.15s; }
   .btn-primary { background: var(--accent); color: #0f172a; }
   .btn-primary:hover { filter: brightness(1.1); }
-  .btn-sync { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.5); }
-  .btn-sync:hover { background: rgba(34, 197, 94, 0.3); }
   .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
   .btn-secondary:hover { border-color: var(--accent); }
+  .btn-icu { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.45); }
+  .btn-icu:hover { background: rgba(56, 189, 248, 0.25); }
   .btn-climb { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
   .btn-climb:hover { background: rgba(245, 158, 11, 0.28); }
   .btn-run { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
@@ -73,7 +71,8 @@
   .event-pill[data-sport="Cycling"] { border-left-color: var(--cycle); }
   .event-pill[data-sport="Climbing"] { border-left-color: var(--climb); }
   .event-pill[data-sport="Strength"] { border-left-color: var(--strength); }
-  .pill-meta { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .pill-meta { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .icu-badge { font-size: 0.65rem; font-weight: 700; color: var(--accent); background: rgba(56, 189, 248, 0.15); padding: 1px 4px; border-radius: 3px; }
 
   @media (max-width: 780px) {
     .calendar-grid { grid-template-columns: 1fr; }
@@ -123,22 +122,23 @@
   .modal-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
   .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
   .check-row input { width: 17px; height: 17px; accent-color: var(--green); }
-  .hint-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
-  .status-msg { font-size: 0.8rem; color: var(--muted); margin-top: 6px; min-height: 18px; }
+
+  .status-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+  .status-ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+  .status-err { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div>
-      <h1>4-Sport & Climbing Training Calendar</h1>
-      <div class="sub">Running • Cycling • Climbing • Strength • Dynamic Sport Templates & Logging</div>
+      <h1>4-Sport &amp; Climbing Training Calendar</h1>
+      <div class="sub">Running • Cycling • Climbing • Strength • Dynamic Sport Templates &amp; Logging</div>
     </div>
     <div class="controls">
       <button class="btn-primary" onclick="openNewModal()">+ Plan Session</button>
-      <button id="btnSyncIcu" class="btn-sync" onclick="syncToIntervalsICU()">Sync to Intervals.icu</button>
-      <button class="btn-secondary" onclick="openApiModal()">API Key</button>
-      <button class="btn-secondary" onclick="exportICS()">Export .ics</button>
+      <button class="btn-icu" onclick="openIcuModal()">Intervals.icu API Sync</button>
+      <button class="btn-secondary" onclick="exportICS()">Export as .ics</button>
       <button class="btn-secondary" onclick="exportBackup()">Export Backup (.json)</button>
       <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
       <input id="importFile" type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
@@ -150,7 +150,7 @@
       <button class="btn-secondary btn-sm" onclick="changeMonth(-1)">← Prev</button>
       <button class="btn-secondary btn-sm" onclick="goToday()">Today</button>
       <button class="btn-secondary btn-sm" onclick="changeMonth(1)">Next →</button>
-      <div id="monthLabel" class="month-title"></div>
+      <div id="monthLabel" class="month-title">December 2026</div>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--run)"></i>Running</span>
@@ -161,35 +161,6 @@
   </div>
 
   <div class="calendar-grid" id="calendarGrid"></div>
-</div>
-
-<!-- API Key Modal -->
-<div class="modal-backdrop" id="apiModal">
-  <div class="modal" style="max-width:460px;">
-    <div class="modal-header">
-      <h2>Intervals.icu API Settings</h2>
-      <button class="btn-secondary btn-sm" onclick="closeApiModal()">Close</button>
-    </div>
-    <div class="hint-box">
-      1. Open Intervals.icu → Settings.<br>
-      2. Scroll to Developer Settings and copy your API Key.<br>
-      3. Paste it below. It stays saved locally on this device only (never in GitHub).
-    </div>
-    <div class="row">
-      <div class="field">
-        <label>Personal API Key</label>
-        <input id="fApiKey" type="password" placeholder="Paste Intervals.icu API Key">
-      </div>
-    </div>
-    <div id="apiStatus" class="status-msg"></div>
-    <div class="modal-footer">
-      <button type="button" class="btn-danger btn-sm" onclick="clearApiKey()">Clear Key</button>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn-secondary" onclick="closeApiModal()">Cancel</button>
-        <button type="button" class="btn-primary" onclick="saveApiKey()">Save Key</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- Edit / Create / Reschedule Modal -->
@@ -254,9 +225,10 @@
     </label>
 
     <div class="modal-footer">
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" id="btnDelete" class="btn-danger btn-sm" onclick="deleteSession()">Delete</button>
         <button type="button" id="btnDuplicate" class="btn-secondary btn-sm" onclick="duplicateSession()">Duplicate (+7d)</button>
+        <button type="button" id="btnPushSingle" class="btn-icu btn-sm" onclick="syncSingleFromModal()">Push to Intervals.icu</button>
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
@@ -266,9 +238,61 @@
   </div>
 </div>
 
+<!-- Intervals.icu API Sync Modal -->
+<div class="modal-backdrop" id="icuModal">
+  <div class="modal" style="max-width: 560px;">
+    <div class="modal-header">
+      <h2>Intervals.icu API Sync</h2>
+      <button class="btn-secondary btn-sm" onclick="closeIcuModal()">Close</button>
+    </div>
+
+    <div style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+      Find your <strong>Athlete ID</strong> (e.g., <code>i12345</code> or <code>0</code> for current user) and <strong>API Key</strong> in Intervals.icu under <em>Settings &rarr; Developer Settings</em>. Credentials are saved locally in your browser.
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Athlete ID</label>
+        <input id="icuAthleteId" type="text" placeholder="e.g., i12345 or 0">
+      </div>
+      <div class="field" style="flex:2;">
+        <label>API Key</label>
+        <input id="icuApiKey" type="password" placeholder="Paste your Intervals.icu API key">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Sync Scope</label>
+        <select id="icuSyncScope">
+          <option value="month">Currently Viewed Month</option>
+          <option value="upcoming">Today &amp; All Upcoming Sessions</option>
+          <option value="all">All Sessions in Calendar</option>
+        </select>
+      </div>
+      <div class="field" style="justify-content:flex-end;">
+        <label class="check-row" style="font-size:0.82rem; padding-bottom:6px;">
+          <input id="icuAutoSync" type="checkbox">
+          Auto-sync when saving sessions
+        </label>
+      </div>
+    </div>
+
+    <div id="icuStatus" class="status-box" style="display:none;"></div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary btn-sm" onclick="testIcuConnection()">Test Connection</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="saveIcuSettings(true)">Save Credentials</button>
+        <button type="button" class="btn-primary" id="btnIcuSyncNow" onclick="syncScopeToIntervals()">Sync Workouts Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const STORAGE_KEY = 'four_sport_planner_v4';
-const API_STORAGE_KEY = 'intervals_icu_api_key';
+const ICU_SETTINGS_KEY = 'four_sport_icu_settings_v1';
 let currentViewDate = new Date();
 let sessions = loadSessions();
 let modalBlocks = [];
@@ -350,6 +374,237 @@ function saveAll() {
   } catch (e) {}
 }
 
+function getIcuSettings() {
+  try {
+    const raw = window.localStorage.getItem(ICU_SETTINGS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { athleteId: '', apiKey: '', autoSync: false, scope: 'month' };
+}
+
+function saveIcuSettings(showToast = false) {
+  const settings = {
+    athleteId: document.getElementById('icuAthleteId').value.trim(),
+    apiKey: document.getElementById('icuApiKey').value.trim(),
+    autoSync: document.getElementById('icuAutoSync').checked,
+    scope: document.getElementById('icuSyncScope').value
+  };
+  try {
+    window.localStorage.setItem(ICU_SETTINGS_KEY, JSON.stringify(settings));
+  } catch (e) {}
+  if (showToast) {
+    setIcuStatus('Credentials saved locally.', 'ok');
+  }
+  return settings;
+}
+
+function openIcuModal() {
+  const s = getIcuSettings();
+  document.getElementById('icuAthleteId').value = s.athleteId || '';
+  document.getElementById('icuApiKey').value = s.apiKey || '';
+  document.getElementById('icuAutoSync').checked = !!s.autoSync;
+  document.getElementById('icuSyncScope').value = s.scope || 'month';
+  document.getElementById('icuStatus').style.display = 'none';
+  document.getElementById('icuModal').classList.add('open');
+}
+
+function closeIcuModal() {
+  document.getElementById('icuModal').classList.remove('open');
+}
+
+function setIcuStatus(msg, type = '') {
+  const box = document.getElementById('icuStatus');
+  box.style.display = 'block';
+  box.className = 'status-box' + (type === 'ok' ? ' status-ok' : type === 'err' ? ' status-err' : '');
+  box.innerHTML = msg;
+}
+
+function mapSportToIntervalsType(sport) {
+  const map = {
+    'Running': 'Run',
+    'Cycling': 'Ride',
+    'Climbing': 'RockClimbing',
+    'Strength': 'WeightTraining'
+  };
+  return map[sport] || 'Workout';
+}
+
+function parseDurationSeconds(durStr) {
+  if (!durStr) return 3600;
+  const s = String(durStr).toLowerCase().trim();
+  const hMatch = s.match(/(\d+(?:\.\d+)?)\s*h/);
+  const mMatch = s.match(/(\d+(?:\.\d+)?)\s*m/);
+  if (hMatch || mMatch) {
+    const hrs = hMatch ? parseFloat(hMatch[1]) : 0;
+    const mins = mMatch ? parseFloat(mMatch[1]) : 0;
+    return Math.round((hrs * 60 + mins) * 60) || 3600;
+  }
+  const numMatch = s.match(/\d+/);
+  return numMatch ? parseInt(numMatch[0], 10) * 60 : 3600;
+}
+
+function buildIntervalsDescription(session) {
+  const lines = [];
+  (session.blocks || []).forEach((b, i) => {
+    let line = `${i + 1}. ${formatBlockSummary(b)}`;
+    const logs = [];
+    if (b.logWeight) logs.push(`Weight: ${b.logWeight}`);
+    if (b.logMoves) logs.push(`Moves: ${b.logMoves}`);
+    if (b.logComment) logs.push(b.logComment);
+    if (logs.length) line += ` [Log: ${logs.join(', ')}]`;
+    lines.push(line);
+  });
+  if (session.notes) {
+    if (lines.length) lines.push('');
+    lines.push(`Notes: ${session.notes}`);
+  }
+  return lines.join('\n');
+}
+
+function buildIntervalsEventPayload(session) {
+  const timeStr = (session.time && /^\d{2}:\d{2}$/.test(session.time)) ? session.time : '17:30';
+  const startDateLocal = `${session.date}T${timeStr}:00`;
+  return {
+    category: 'WORKOUT',
+    start_date_local: startDateLocal,
+    name: session.title || 'Training Session',
+    type: mapSportToIntervalsType(session.sport),
+    description: buildIntervalsDescription(session),
+    moving_time: parseDurationSeconds(session.duration),
+    external_id: `4sport_${session.id}`
+  };
+}
+
+function getIcuAuthHeader(apiKey) {
+  return 'Basic ' + btoa('API_KEY:' + apiKey);
+}
+
+async function testIcuConnection() {
+  const cfg = saveIcuSettings(false);
+  if (!cfg.athleteId || !cfg.apiKey) {
+    setIcuStatus('Please enter both Athlete ID and API Key.', 'err');
+    return;
+  }
+  setIcuStatus('Testing connection to Intervals.icu...');
+  try {
+    const res = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(cfg.athleteId)}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': getIcuAuthHeader(cfg.apiKey),
+        'Accept': 'application/json'
+      }
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} (${res.statusText})`);
+    }
+    const data = await res.json();
+    const athleteName = data.name || data.id || cfg.athleteId;
+    setIcuStatus(`Connected successfully as <strong>${escapeHtml(athleteName)}</strong>!`, 'ok');
+  } catch (err) {
+    setIcuStatus(`Connection failed: ${escapeHtml(err.message)}. Check your Athlete ID and API Key.`, 'err');
+  }
+}
+
+async function pushSessionsToIntervals(targetSessions, cfg) {
+  const url = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(cfg.athleteId)}/events/bulk?upsert=true`;
+  const payload = targetSessions.map(buildIntervalsEventPayload);
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Authorization': getIcuAuthHeader(cfg.apiKey),
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`);
+  }
+
+  const created = await res.json().catch(() => []);
+  const nowIso = new Date().toISOString();
+  targetSessions.forEach((s, idx) => {
+    const match = sessions.find(item => item.id === s.id);
+    if (match) {
+      match.icuSyncedAt = nowIso;
+      if (Array.isArray(created) && created[idx] && created[idx].id) {
+        match.icuEventId = created[idx].id;
+      }
+    }
+  });
+  saveAll();
+  renderCalendar();
+  return created;
+}
+
+async function syncScopeToIntervals() {
+  const cfg = saveIcuSettings(false);
+  if (!cfg.athleteId || !cfg.apiKey) {
+    setIcuStatus('Please enter both Athlete ID and API Key first.', 'err');
+    return;
+  }
+
+  let list = [];
+  if (cfg.scope === 'month') {
+    const y = currentViewDate.getFullYear();
+    const m = String(currentViewDate.getMonth() + 1).padStart(2, '0');
+    const prefix = `${y}-${m}-`;
+    list = sessions.filter(s => (s.date || '').startsWith(prefix));
+  } else if (cfg.scope === 'upcoming') {
+    const todayStr = toDateStr(new Date());
+    list = sessions.filter(s => (s.date || '') >= todayStr);
+  } else {
+    list = [...sessions];
+  }
+
+  if (list.length === 0) {
+    setIcuStatus('No workouts found in the selected scope to sync.', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('btnIcuSyncNow');
+  btn.disabled = true;
+  setIcuStatus(`Syncing ${list.length} workout(s) to Intervals.icu...`);
+
+  try {
+    await pushSessionsToIntervals(list, cfg);
+    setIcuStatus(`Successfully synced <strong>${list.length}</strong> workout(s) to Intervals.icu!`, 'ok');
+  } catch (err) {
+    setIcuStatus(`Sync failed: ${escapeHtml(err.message)}`, 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function syncSingleFromModal() {
+  const cfg = getIcuSettings();
+  if (!cfg.athleteId || !cfg.apiKey) {
+    openIcuModal();
+    setIcuStatus('Enter your Intervals.icu Athlete ID & API Key to sync.', 'err');
+    return;
+  }
+  const sessionObj = collectModalSessionData();
+  upsertLocalSession(sessionObj);
+
+  const btn = document.getElementById('btnPushSingle');
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+
+  try {
+    await pushSessionsToIntervals([sessionObj], cfg);
+    btn.textContent = 'Synced ✓';
+    setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 1600);
+  } catch (err) {
+    alert('Intervals.icu Sync Error: ' + err.message);
+    btn.textContent = origText;
+    btn.disabled = false;
+  }
+}
+
 function toDateStr(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -421,6 +676,7 @@ function renderCalendar() {
       const totalBlocks = (s.blocks || []).length;
       const doneBlocks = (s.blocks || []).filter(b => b.done).length;
       const progressTxt = totalBlocks > 0 ? ` (${doneBlocks}/${totalBlocks})` : '';
+      const syncedBadge = s.icuSyncedAt ? `<span class="icu-badge" title="Synced to Intervals.icu">ICU</span>` : '';
 
       const pill = document.createElement('div');
       pill.className = 'event-pill' + (s.completed ? ' done' : '');
@@ -429,8 +685,8 @@ function renderCalendar() {
       pill.innerHTML = `
         <div class="pill-title" style="font-weight:600;">${s.completed ? '✓ ' : ''}${escapeHtml(s.title)}${progressTxt}</div>
         <div class="pill-meta">
-          <span>${escapeHtml(s.sport)} • ${escapeHtml(s.time || '')}</span>
-          <span>${escapeHtml(s.duration || '')}</span>
+          <span>${escapeHtml(s.sport)} &bull; ${escapeHtml(s.time || '')}</span>
+          <span style="display:flex; align-items:center; gap:4px;">${syncedBadge}${escapeHtml(s.duration || '')}</span>
         </div>
       `;
       cell.appendChild(pill);
@@ -440,28 +696,976 @@ function renderCalendar() {
   }
 }
 
-function openApiModal() {
-  document.getElementById('fApiKey').value = window.localStorage.getItem(API_STORAGE_KEY) || '';
-  document.getElementById('apiStatus').textContent = '';
-  document.getElementById('apiModal').classList.add('open');
+function renderTemplateLauncher() {
+  const sport = document.getElementById('fSport').value;
+  const launcher = document.getElementById('tplLauncher');
+
+  if (sport === 'Climbing') {
+    launcher.innerHTML = `
+      <div class="tpl-title" style="color:#fbbf24;">+ Add Climbing Exercise Block</div>
+      <div class="tpl-grid">
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('spraywall')">+ Spraywall Cycle</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('campus')">+ Campus Board</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('hanging')">+ Hanging Exercise</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('pullups')">+ Pull-Ups</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('statodynamic')">+ Stato-Dynamic</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('easyboulder')">+ Easy Bouldering</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('projectboulder')">+ Project Bouldering</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('outdoor')">+ Outdoor Climbing</button>
+        <button type="button" class="btn-climb btn-sm" onclick="addBlock('core')">+ Core</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button>
+      </div>
+    `;
+  } else if (sport === 'Running') {
+    launcher.innerHTML = `
+      <div class="tpl-title" style="color:#34d399;">+ Add Running Workout Block</div>
+      <div class="tpl-grid">
+        <button type="button" class="btn-run btn-sm" onclick="addBlock('run_easy')">+ Easy Run</button>
+        <button type="button" class="btn-run btn-sm" onclick="addBlock('run_threshold')">+ Threshold Run</button>
+        <button type="button" class="btn-run btn-sm" onclick="addBlock('run_intervals')">+ Intervals</button>
+        <button type="button" class="btn-run btn-sm" onclick="addBlock('run_cooldown')">+ Cooldown</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button>
+      </div>
+    `;
+  } else if (sport === 'Cycling') {
+    launcher.innerHTML = `
+      <div class="tpl-title" style="color:#60a5fa;">+ Add Cycling Workout Block</div>
+      <div class="tpl-grid">
+        <button type="button" class="btn-cycle btn-sm" onclick="addBlock('bike_ride')">+ Bike Session (Gravel / Road)</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button>
+      </div>
+    `;
+  } else if (sport === 'Strength') {
+    launcher.innerHTML = `
+      <div class="tpl-title" style="color:#f472b6;">+ Add Strength Training Block</div>
+      <div class="tpl-grid">
+        <button type="button" class="btn-strength btn-sm" onclick="addBlock('str_upper')">+ Upper Body</button>
+        <button type="button" class="btn-strength btn-sm" onclick="addBlock('str_lower')">+ Lower Body</button>
+        <button type="button" class="btn-strength btn-sm" onclick="addBlock('core')">+ Core</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="addBlock('custom')">+ Custom Workout / Type</button>
+      </div>
+    `;
+  }
 }
 
-function closeApiModal() {
-  document.getElementById('apiModal').classList.remove('open');
+function createDefaultBlock(type) {
+  const sport = document.getElementById('fSport').value;
+  const base = {
+    id: 'b_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    sport,
+    type,
+    done: false,
+    logWeight: '',
+    logMoves: '',
+    logComment: ''
+  };
+
+  switch (type) {
+    // CLIMBING
+    case 'spraywall':
+      return { ...base, sport: 'Climbing', moves: '10', difficulty: 'Medium', customOption: 'Normal', reps: '4', restTime: '2m' };
+    case 'campus':
+      return { ...base, sport: 'Climbing', barOrder: '1-4-6-9', barSize: 'Standard', execution: 'Normal', reps: '4' };
+    case 'hanging':
+      return { ...base, sport: 'Climbing', arms: '2', addedWeight: '+0kg', position: 'Extended', timePerHand: '10s' };
+    case 'pullups':
+      return { ...base, sport: 'Climbing', reps: '5', sets: '4', addedWeight: '+0kg', pauseComment: '' };
+    case 'statodynamic':
+      return { ...base, sport: 'Climbing', staticSeconds: '5s', staticWeight: '+0kg', staticArms: 'Both arms', dynamicType: 'Fast pullups', fastPullupReps: '5', campusOrder: '1-4-6-9' };
+    case 'easyboulder':
+      return { ...base, sport: 'Climbing', timeFrame: '30m', planComment: '' };
+    case 'projectboulder':
+      return { ...base, sport: 'Climbing', level: 'Hard', timeSpent: '45m' };
+    case 'outdoor':
+      return { ...base, sport: 'Climbing', planComment: '' };
+
+    // RUNNING
+    case 'run_easy':
+      return { ...base, sport: 'Running', metricType: 'Minutes', metricValue: '40m' };
+    case 'run_threshold':
+      return { ...base, sport: 'Running', pace: '4:15/km', distance: '5 km', zone: 'Z4' };
+    case 'run_intervals':
+      return { ...base, sport: 'Running', intervalType: 'Strides', reps: '6', workUnit: 'Distance (m)', workVal: '100', restType: 'Walk', restUnit: 'Time', restVal: '60s' };
+    case 'run_cooldown':
+      return { ...base, sport: 'Running', cooldownTime: '10m' };
+
+    // CYCLING
+    case 'bike_ride':
+      return { ...base, sport: 'Cycling', terrain: 'Road', kms: '40', intensity: '6' };
+
+    // STRENGTH
+    case 'str_upper':
+      return { ...base, sport: 'Strength', exercise: 'Push-Ups', customExercise: '', sets: '3', reps: '10', weight: '', rest: '90s' };
+    case 'str_lower':
+      return { ...base, sport: 'Strength', exercise: 'Bodyweight Squats', customExercise: '', sets: '3', reps: '12', weight: '', rest: '90s' };
+
+    // CORE (available in Climbing & Strength)
+    case 'core':
+      return { ...base, coreType: 'plank', holdSeconds: '45s', reps: '3', sets: '3', coreComment: '' };
+
+    // CUSTOM / TYPE WORKOUT (available in all sports)
+    case 'custom':
+      return { ...base, customType: '', customDescription: '' };
+
+    default:
+      return base;
+  }
 }
 
-function saveApiKey() {
-  const key = document.getElementById('fApiKey').value.trim();
-  if (!key) {
-    document.getElementById('apiStatus').textContent = 'Enter a key first or use Clear Key.';
+function addBlock(type) {
+  modalBlocks.push(createDefaultBlock(type));
+  renderBlocks();
+}
+
+function removeBlock(idx) {
+  modalBlocks.splice(idx, 1);
+  renderBlocks();
+}
+
+function moveBlock(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= modalBlocks.length) return;
+  const tmp = modalBlocks[idx];
+  modalBlocks[idx] = modalBlocks[target];
+  modalBlocks[target] = tmp;
+  renderBlocks();
+}
+
+function updateBlockField(idx, field, value) {
+  modalBlocks[idx][field] = value;
+  if (['done', 'dynamicType', 'metricType', 'workUnit', 'restUnit', 'exercise', 'coreType'].includes(field)) {
+    renderBlocks();
+  }
+}
+
+function getBlockLabel(b) {
+  const map = {
+    spraywall: 'Spraywall Cycle',
+    campus: 'Campus Board Exercise',
+    hanging: 'Hanging Exercise',
+    pullups: 'Pull-Ups',
+    statodynamic: 'Stato-Dynamic',
+    easyboulder: 'Easy Bouldering',
+    projectboulder: 'Project Bouldering',
+    outdoor: 'Outdoor Climbing',
+    run_easy: 'Easy Run',
+    run_threshold: 'Threshold Run',
+    run_intervals: 'Run Intervals',
+    run_cooldown: 'Cooldown',
+    bike_ride: 'Cycling Ride',
+    str_upper: 'Upper Body Strength',
+    str_lower: 'Lower Body Strength',
+    core: 'Core',
+    custom: 'Custom Workout'
+  };
+  return map[b.type] || 'Exercise Block';
+}
+
+function renderBlocks() {
+  const container = document.getElementById('blocksContainer');
+  container.innerHTML = '';
+
+  if (modalBlocks.length === 0) {
+    container.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.84rem; padding:14px; border:1px dashed var(--border); border-radius:8px;">No exercise blocks added yet. Pick a template above to build your session.</div>`;
     return;
   }
-  window.localStorage.setItem(API_STORAGE_KEY, key);
-  closeApiModal();
-  alert('Intervals.icu API Key saved locally on this device.');
+
+  const upperExercises = [
+    'Push-Ups',
+    'Incline Push-Ups',
+    'Dumbbell Shoulder Press',
+    'Dumbbell Row',
+    'Band Pull-Aparts',
+    'Bicep Curls',
+    'Tricep Dips (Bench/Chair)',
+    'Bench Press',
+    'Overhead Press',
+    'Barbell / Dumbbell Row',
+    'Pull-Ups / Lat Pulldown',
+    'Dips',
+    'Incline Dumbbell Press',
+    'Face Pulls',
+    'Bicep Curls + Tricep Extensions',
+    'Custom (Type below)'
+  ];
+
+  const lowerExercises = [
+    'Bodyweight Squats',
+    'Goblet Squat',
+    'Forward / Reverse Lunges',
+    'Glute Bridge',
+    'Double-Leg Calf Raises',
+    'Step-Ups (Low/Medium Box)',
+    'Wall Sit',
+    'Bulgarian Split Squat',
+    'Single-Leg Romanian Deadlift (RDL)',
+    'Weighted Step-Ups (High Box)',
+    'Single-Leg Calf Raises (Straight & Bent Knee)',
+    'Trap Bar Deadlift',
+    'Hip Thrusts / Single-Leg Glute Bridge',
+    'Copenhagen Adductor Plank',
+    'Tibialis Raises',
+    'Custom (Type below)'
+  ];
+
+  modalBlocks.forEach((b, idx) => {
+    const card = document.createElement('div');
+    card.className = 'block-card' + (b.done ? ' checked' : '');
+    const badgeSport = b.sport || document.getElementById('fSport').value;
+
+    let specificHtml = '';
+
+    // CLIMBING BLOCKS
+    if (b.type === 'spraywall') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Number of Moves</label>
+            <input type="text" value="${escapeHtml(b.moves)}" placeholder="e.g. 12" oninput="updateBlockField(${idx}, 'moves', this.value)">
+          </div>
+          <div class="field">
+            <label>Difficulty</label>
+            <select onchange="updateBlockField(${idx}, 'difficulty', this.value)">
+              ${['Easy','Medium','Hard'].map(o => `<option value="${o}" ${b.difficulty===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Custom Option</label>
+            <select onchange="updateBlockField(${idx}, 'customOption', this.value)">
+              ${['Normal','One leg - L','One leg - R','Freeze move','Campus'].map(o => `<option value="${o}" ${b.customOption===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Repetitions</label>
+            <input type="text" value="${escapeHtml(b.reps)}" placeholder="e.g. 5" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Rest Time</label>
+            <input type="text" value="${escapeHtml(b.restTime)}" placeholder="e.g. 2m30s" oninput="updateBlockField(${idx}, 'restTime', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'campus') {
+      specificHtml = `
+        <div class="row">
+          <div class="field" style="flex:2;">
+            <label>Numbered Wooden Bar Order (e.g. 1-4-6-9, 1-3-1-3-1-3, 1-5-8)</label>
+            <input type="text" value="${escapeHtml(b.barOrder)}" placeholder="1-4-6-9" oninput="updateBlockField(${idx}, 'barOrder', this.value)">
+          </div>
+          <div class="field">
+            <label>Bar Size</label>
+            <select onchange="updateBlockField(${idx}, 'barSize', this.value)">
+              ${['Small','Standard','Juggy'].map(o => `<option value="${o}" ${b.barSize===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Execution Type</label>
+            <select onchange="updateBlockField(${idx}, 'execution', this.value)">
+              ${['Slow','Normal','Fast'].map(o => `<option value="${o}" ${b.execution===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Repetitions</label>
+            <input type="text" value="${escapeHtml(b.reps)}" placeholder="e.g. 4" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'hanging') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Number of Arms</label>
+            <select onchange="updateBlockField(${idx}, 'arms', this.value)">
+              <option value="1" ${b.arms==='1'?'selected':''}>1 Arm</option>
+              <option value="2" ${b.arms==='2'?'selected':''}>2 Arms</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Added Weight</label>
+            <input type="text" value="${escapeHtml(b.addedWeight)}" placeholder="e.g. +15kg or -5kg" oninput="updateBlockField(${idx}, 'addedWeight', this.value)">
+          </div>
+          <div class="field">
+            <label>Hang Position</label>
+            <select onchange="updateBlockField(${idx}, 'position', this.value)">
+              ${['Extended','120°','90°','Full-lock'].map(o => `<option value="${o}" ${b.position===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Time Specified for One Hand</label>
+            <input type="text" value="${escapeHtml(b.timePerHand)}" placeholder="e.g. 10s" oninput="updateBlockField(${idx}, 'timePerHand', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'pullups') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps)}" placeholder="e.g. 5" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Sets</label>
+            <input type="text" value="${escapeHtml(b.sets)}" placeholder="e.g. 4" oninput="updateBlockField(${idx}, 'sets', this.value)">
+          </div>
+          <div class="field">
+            <label>Added Weight</label>
+            <input type="text" value="${escapeHtml(b.addedWeight)}" placeholder="e.g. +20kg" oninput="updateBlockField(${idx}, 'addedWeight', this.value)">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Comments on Specific Pauses in a Specific Position</label>
+            <input type="text" value="${escapeHtml(b.pauseComment)}" placeholder="e.g. 3s pause at 90° on the way up and 2s at top lock-off" oninput="updateBlockField(${idx}, 'pauseComment', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'statodynamic') {
+      const isPullups = b.dynamicType === 'Fast pullups';
+      specificHtml = `
+        <div class="sub-panel">
+          <div class="sub-panel-title">Part 1: Static Hold / Lock-Off</div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field">
+              <label>Hold / Lock-Off Seconds</label>
+              <input type="text" value="${escapeHtml(b.staticSeconds)}" placeholder="e.g. 6s" oninput="updateBlockField(${idx}, 'staticSeconds', this.value)">
+            </div>
+            <div class="field">
+              <label>Optional Added Weight</label>
+              <input type="text" value="${escapeHtml(b.staticWeight)}" placeholder="e.g. +10kg" oninput="updateBlockField(${idx}, 'staticWeight', this.value)">
+            </div>
+            <div class="field">
+              <label>Arms</label>
+              <select onchange="updateBlockField(${idx}, 'staticArms', this.value)">
+                <option value="One arm" ${b.staticArms==='One arm'?'selected':''}>One arm</option>
+                <option value="Both arms" ${b.staticArms==='Both arms'?'selected':''}>Both arms</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="sub-panel">
+          <div class="sub-panel-title">Part 2: Dynamic Exercise</div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field">
+              <label>Dynamic Mode</label>
+              <select onchange="updateBlockField(${idx}, 'dynamicType', this.value)">
+                <option value="Fast pullups" ${isPullups?'selected':''}>Fast pullups</option>
+                <option value="Fast campusboard" ${!isPullups?'selected':''}>Fast campusboard</option>
+              </select>
+            </div>
+            ${isPullups ? `
+              <div class="field">
+                <label>Number of Fast Pull-Ups</label>
+                <input type="text" value="${escapeHtml(b.fastPullupReps)}" placeholder="e.g. 5" oninput="updateBlockField(${idx}, 'fastPullupReps', this.value)">
+              </div>
+            ` : `
+              <div class="field" style="flex:2;">
+                <label>Campusboard Bar Order (e.g. 1-4-6-9, 1-3-1-3-1-3, 1-5-8)</label>
+                <input type="text" value="${escapeHtml(b.campusOrder)}" placeholder="1-4-6-9" oninput="updateBlockField(${idx}, 'campusOrder', this.value)">
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'easyboulder') {
+      specificHtml = `
+        <div class="row">
+          <div class="field" style="max-width:180px;">
+            <label>Time Frame</label>
+            <input type="text" value="${escapeHtml(b.timeFrame)}" placeholder="e.g. 30m" oninput="updateBlockField(${idx}, 'timeFrame', this.value)">
+          </div>
+          <div class="field">
+            <label>Comment</label>
+            <input type="text" value="${escapeHtml(b.planComment)}" placeholder="Silent feet, downclimbing, slab flow..." oninput="updateBlockField(${idx}, 'planComment', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'projectboulder') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Level</label>
+            <select onchange="updateBlockField(${idx}, 'level', this.value)">
+              ${['Medium','Hard','Impossible'].map(o => `<option value="${o}" ${b.level===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Time Spent</label>
+            <input type="text" value="${escapeHtml(b.timeSpent)}" placeholder="e.g. 45m" oninput="updateBlockField(${idx}, 'timeSpent', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'outdoor') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Comments</label>
+            <textarea style="min-height:65px;" placeholder="Crag name, target routes/boulders, skin/conditions plan..." oninput="updateBlockField(${idx}, 'planComment', this.value)">${escapeHtml(b.planComment)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    // RUNNING BLOCKS
+    else if (b.type === 'run_easy') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Measure By</label>
+            <select onchange="updateBlockField(${idx}, 'metricType', this.value)">
+              <option value="Minutes" ${b.metricType==='Minutes'?'selected':''}>Minutes</option>
+              <option value="Distance" ${b.metricType==='Distance'?'selected':''}>Distance</option>
+            </select>
+          </div>
+          <div class="field" style="flex:2;">
+            <label>${b.metricType === 'Distance' ? 'Distance (e.g. 8 km)' : 'Duration (e.g. 45m)'}</label>
+            <input type="text" value="${escapeHtml(b.metricValue)}" placeholder="${b.metricType === 'Distance' ? '8 km' : '45m'}" oninput="updateBlockField(${idx}, 'metricValue', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'run_threshold') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Target Pace</label>
+            <input type="text" value="${escapeHtml(b.pace)}" placeholder="e.g. 4:15/km" oninput="updateBlockField(${idx}, 'pace', this.value)">
+          </div>
+          <div class="field">
+            <label>Distance</label>
+            <input type="text" value="${escapeHtml(b.distance)}" placeholder="e.g. 5 km" oninput="updateBlockField(${idx}, 'distance', this.value)">
+          </div>
+          <div class="field">
+            <label>Intensity Zone</label>
+            <select onchange="updateBlockField(${idx}, 'zone', this.value)">
+              <option value="Z4" ${b.zone==='Z4'?'selected':''}>Z4 (Threshold)</option>
+              <option value="Z5" ${b.zone==='Z5'?'selected':''}>Z5 (VO2 / Above Threshold)</option>
+            </select>
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'run_intervals') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Interval Type</label>
+            <select onchange="updateBlockField(${idx}, 'intervalType', this.value)">
+              ${['Strides','Cadence','Uphill','Pace'].map(o => `<option value="${o}" ${b.intervalType===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field" style="max-width:110px;">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps)}" placeholder="e.g. 6" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Work Unit</label>
+            <select onchange="updateBlockField(${idx}, 'workUnit', this.value)">
+              <option value="Minutes" ${b.workUnit==='Minutes'?'selected':''}>Duration (minutes)</option>
+              <option value="Distance (m)" ${b.workUnit==='Distance (m)'?'selected':''}>Distance (m)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>${b.workUnit === 'Minutes' ? 'Work Minutes' : 'Work Distance (m)'}</label>
+            <input type="text" value="${escapeHtml(b.workVal)}" placeholder="${b.workUnit === 'Minutes' ? '3m' : '400m'}" oninput="updateBlockField(${idx}, 'workVal', this.value)">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Rest Type</label>
+            <select onchange="updateBlockField(${idx}, 'restType', this.value)">
+              <option value="Run pace" ${b.restType==='Run pace'?'selected':''}>Run pace</option>
+              <option value="Walk" ${b.restType==='Walk'?'selected':''}>Walk</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Rest Unit</label>
+            <select onchange="updateBlockField(${idx}, 'restUnit', this.value)">
+              <option value="Time" ${b.restUnit==='Time'?'selected':''}>Rest time</option>
+              <option value="Distance (m)" ${b.restUnit==='Distance (m)'?'selected':''}>Distance (m)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>${b.restUnit === 'Time' ? 'Rest Time' : 'Rest Distance (m)'}</label>
+            <input type="text" value="${escapeHtml(b.restVal)}" placeholder="${b.restUnit === 'Time' ? '90s' : '200m'}" oninput="updateBlockField(${idx}, 'restVal', this.value)">
+          </div>
+        </div>
+      `;
+    } else if (b.type === 'run_cooldown') {
+      specificHtml = `
+        <div class="row">
+          <div class="field" style="max-width:220px;">
+            <label>Cooldown Time</label>
+            <input type="text" value="${escapeHtml(b.cooldownTime)}" placeholder="e.g. 10m" oninput="updateBlockField(${idx}, 'cooldownTime', this.value)">
+          </div>
+        </div>
+      `;
+    }
+
+    // CYCLING BLOCK
+    else if (b.type === 'bike_ride') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Terrain / Bike Type</label>
+            <select onchange="updateBlockField(${idx}, 'terrain', this.value)">
+              <option value="Road" ${b.terrain==='Road'?'selected':''}>Road</option>
+              <option value="Gravel" ${b.terrain==='Gravel'?'selected':''}>Gravel</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Distance (kms)</label>
+            <input type="text" value="${escapeHtml(b.kms)}" placeholder="e.g. 45" oninput="updateBlockField(${idx}, 'kms', this.value)">
+          </div>
+          <div class="field">
+            <label>Intensity (1-10)</label>
+            <select onchange="updateBlockField(${idx}, 'intensity', this.value)">
+              ${Array.from({length: 10}, (_, i) => String(i + 1)).map(n => `<option value="${n}" ${b.intensity===n?'selected':''}>${n} / 10</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+
+    // STRENGTH BLOCKS
+    else if (b.type === 'str_upper') {
+      const isCustomUpper = b.exercise === 'Custom (Type below)';
+      specificHtml = `
+        <div class="row">
+          <div class="field" style="flex:2;">
+            <label>Upper Body Exercise</label>
+            <select onchange="updateBlockField(${idx}, 'exercise', this.value)">
+              ${upperExercises.map(ex => `<option value="${ex}" ${b.exercise===ex?'selected':''}>${ex}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Sets</label>
+            <input type="text" value="${escapeHtml(b.sets)}" placeholder="e.g. 3" oninput="updateBlockField(${idx}, 'sets', this.value)">
+          </div>
+          <div class="field">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps)}" placeholder="e.g. 10" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Target Weight</label>
+            <input type="text" value="${escapeHtml(b.weight)}" placeholder="e.g. BW or 20kg" oninput="updateBlockField(${idx}, 'weight', this.value)">
+          </div>
+        </div>
+        ${isCustomUpper ? `
+          <div class="row">
+            <div class="field">
+              <label>Custom Upper Body Exercise / Type</label>
+              <input type="text" value="${escapeHtml(b.customExercise || '')}" placeholder="Describe your upper body exercise..." oninput="updateBlockField(${idx}, 'customExercise', this.value)">
+            </div>
+          </div>
+        ` : ''}
+      `;
+    } else if (b.type === 'str_lower') {
+      const isCustomLower = b.exercise === 'Custom (Type below)';
+      specificHtml = `
+        <div class="row">
+          <div class="field" style="flex:2;">
+            <label>Lower Body Exercise (Simple &amp; Running-Specific)</label>
+            <select onchange="updateBlockField(${idx}, 'exercise', this.value)">
+              ${lowerExercises.map(ex => `<option value="${ex}" ${b.exercise===ex?'selected':''}>${ex}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Sets</label>
+            <input type="text" value="${escapeHtml(b.sets)}" placeholder="e.g. 3" oninput="updateBlockField(${idx}, 'sets', this.value)">
+          </div>
+          <div class="field">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps)}" placeholder="e.g. 12" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Target Weight</label>
+            <input type="text" value="${escapeHtml(b.weight)}" placeholder="e.g. BW or 20kg" oninput="updateBlockField(${idx}, 'weight', this.value)">
+          </div>
+        </div>
+        ${isCustomLower ? `
+          <div class="row">
+            <div class="field">
+              <label>Custom Lower Body Exercise / Type</label>
+              <input type="text" value="${escapeHtml(b.customExercise || '')}" placeholder="Describe your lower body exercise..." oninput="updateBlockField(${idx}, 'customExercise', this.value)">
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // CORE BLOCK (Climbing & Strength)
+    else if (b.type === 'core') {
+      const ct = b.coreType || 'plank';
+      let coreFieldsHtml = '';
+      if (ct === 'plank') {
+        coreFieldsHtml = `
+          <div class="field">
+            <label>Seconds Hold</label>
+            <input type="text" value="${escapeHtml(b.holdSeconds || '')}" placeholder="e.g. 45s" oninput="updateBlockField(${idx}, 'holdSeconds', this.value)">
+          </div>
+          <div class="field">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps || '')}" placeholder="e.g. 3" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+        `;
+      } else if (ct === 'rings') {
+        coreFieldsHtml = `
+          <div class="field">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps || '')}" placeholder="e.g. 8" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Sets</label>
+            <input type="text" value="${escapeHtml(b.sets || '')}" placeholder="e.g. 3" oninput="updateBlockField(${idx}, 'sets', this.value)">
+          </div>
+          <div class="field" style="flex:2;">
+            <label>Comment</label>
+            <input type="text" value="${escapeHtml(b.coreComment || '')}" placeholder="e.g. Ring rollouts, IYT, knee raises..." oninput="updateBlockField(${idx}, 'coreComment', this.value)">
+          </div>
+        `;
+      } else if (ct === 'pull_to_chest') {
+        coreFieldsHtml = `
+          <div class="field">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps || '')}" placeholder="e.g. 8" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Sets</label>
+            <input type="text" value="${escapeHtml(b.sets || '')}" placeholder="e.g. 3" oninput="updateBlockField(${idx}, 'sets', this.value)">
+          </div>
+        `;
+      } else if (ct === 'front_lever') {
+        coreFieldsHtml = `
+          <div class="field">
+            <label>Sets</label>
+            <input type="text" value="${escapeHtml(b.sets || '')}" placeholder="e.g. 4" oninput="updateBlockField(${idx}, 'sets', this.value)">
+          </div>
+        `;
+      } else if (ct === 'classic') {
+        coreFieldsHtml = `
+          <div class="field">
+            <label>Reps</label>
+            <input type="text" value="${escapeHtml(b.reps || '')}" placeholder="e.g. 15" oninput="updateBlockField(${idx}, 'reps', this.value)">
+          </div>
+          <div class="field">
+            <label>Sets</label>
+            <input type="text" value="${escapeHtml(b.sets || '')}" placeholder="e.g. 3" oninput="updateBlockField(${idx}, 'sets', this.value)">
+          </div>
+          <div class="field" style="flex:2;">
+            <label>Comment</label>
+            <input type="text" value="${escapeHtml(b.coreComment || '')}" placeholder="e.g. Crunches, leg raises, Russian twists..." oninput="updateBlockField(${idx}, 'coreComment', this.value)">
+          </div>
+        `;
+      }
+
+      specificHtml = `
+        <div class="row">
+          <div class="field" style="min-width:165px;">
+            <label>Core Exercise</label>
+            <select onchange="updateBlockField(${idx}, 'coreType', this.value)">
+              <option value="plank" ${ct==='plank'?'selected':''}>Plank</option>
+              <option value="rings" ${ct==='rings'?'selected':''}>Rings</option>
+              <option value="pull_to_chest" ${ct==='pull_to_chest'?'selected':''}>Pull-to-chest</option>
+              <option value="front_lever" ${ct==='front_lever'?'selected':''}>Front lever</option>
+              <option value="classic" ${ct==='classic'?'selected':''}>Classic</option>
+            </select>
+          </div>
+          ${coreFieldsHtml}
+        </div>
+      `;
+    }
+
+    // CUSTOM / TYPE WORKOUT BLOCK
+    else if (b.type === 'custom') {
+      specificHtml = `
+        <div class="row">
+          <div class="field">
+            <label>Workout Type / Exercise Name</label>
+            <input type="text" value="${escapeHtml(b.customType || '')}" placeholder="e.g., Mobility, Yoga, Antagonist, Hill Sprints, Erg..." oninput="updateBlockField(${idx}, 'customType', this.value)">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Workout Description (Sets, Reps, Time, Notes)</label>
+            <textarea style="min-height:65px;" placeholder="Describe your custom workout structure, intervals, sets/reps, or goals..." oninput="updateBlockField(${idx}, 'customDescription', this.value)">${escapeHtml(b.customDescription || '')}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="block-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="block-badge badge-${badgeSport}">${getBlockLabel(b)}</span>
+          <label class="block-check">
+            <input type="checkbox" ${b.done ? 'checked' : ''} onchange="updateBlockField(${idx}, 'done', this.checked)">
+            Done
+          </label>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="btn-secondary btn-sm" title="Move Up" onclick="moveBlock(${idx}, -1)">&uarr;</button>
+          <button type="button" class="btn-secondary btn-sm" title="Move Down" onclick="moveBlock(${idx}, 1)">&darr;</button>
+          <button type="button" class="btn-danger btn-sm" onclick="removeBlock(${idx})">Remove</button>
+        </div>
+      </div>
+
+      ${specificHtml}
+
+      <!-- Per-Exercise Post-Workout Logging -->
+      <div class="log-strip">
+        <div class="field" style="max-width:135px;">
+          <label>Log: Weight</label>
+          <input type="text" value="${escapeHtml(b.logWeight || '')}" placeholder="e.g. +17.5kg" oninput="updateBlockField(${idx}, 'logWeight', this.value)">
+        </div>
+        <div class="field" style="max-width:135px;">
+          <label>Log: # Moves</label>
+          <input type="text" value="${escapeHtml(b.logMoves || '')}" placeholder="e.g. 14 moves" oninput="updateBlockField(${idx}, 'logMoves', this.value)">
+        </div>
+        <div class="field" style="flex:2;">
+          <label>Log: Comments</label>
+          <input type="text" value="${escapeHtml(b.logComment || '')}" placeholder="Actual pace/weight/reps, feel, notes..." oninput="updateBlockField(${idx}, 'logComment', this.value)">
+        </div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
 }
 
-function clearApiKey() {
-  window.localStorage.removeItem(API_STORAGE_KEY);
-  document.getElementById('fApiKey').value = '';
-  document.get
+function openNewModal(dateStr = null) {
+  document.getElementById('modalTitle').textContent = 'Plan New Session';
+  document.getElementById('editId').value = '';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fSport').value = 'Climbing';
+  document.getElementById('fDate').value = dateStr || toDateStr(new Date());
+  document.getElementById('fTime').value = '17:30';
+  document.getElementById('fDuration').value = '60m';
+  document.getElementById('fNotes').value = '';
+  document.getElementById('fCompleted').checked = false;
+  document.getElementById('btnDelete').style.display = 'none';
+  document.getElementById('btnDuplicate').style.display = 'none';
+  modalBlocks = [];
+  renderTemplateLauncher();
+  renderBlocks();
+  document.getElementById('sessionModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const s = sessions.find(item => item.id === id);
+  if (!s) return;
+  document.getElementById('modalTitle').textContent = 'Edit / Log / Reschedule Session';
+  document.getElementById('editId').value = s.id;
+  document.getElementById('fTitle').value = s.title;
+  document.getElementById('fSport').value = s.sport;
+  document.getElementById('fDate').value = s.date;
+  document.getElementById('fTime').value = s.time || '17:30';
+  document.getElementById('fDuration').value = s.duration || '';
+  document.getElementById('fNotes').value = s.notes || '';
+  document.getElementById('fCompleted').checked = !!s.completed;
+  document.getElementById('btnDelete').style.display = 'inline-block';
+  document.getElementById('btnDuplicate').style.display = 'inline-block';
+  modalBlocks = JSON.parse(JSON.stringify(s.blocks || []));
+  renderTemplateLauncher();
+  renderBlocks();
+  document.getElementById('sessionModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('sessionModal').classList.remove('open');
+}
+
+function collectModalSessionData() {
+  const id = document.getElementById('editId').value;
+  const existing = id ? sessions.find(item => item.id === id) : null;
+  const data = {
+    id: id || ('w_' + Date.now()),
+    title: document.getElementById('fTitle').value.trim() || 'Untitled Session',
+    sport: document.getElementById('fSport').value,
+    date: document.getElementById('fDate').value || toDateStr(new Date()),
+    time: document.getElementById('fTime').value,
+    duration: document.getElementById('fDuration').value.trim(),
+    notes: document.getElementById('fNotes').value,
+    completed: document.getElementById('fCompleted').checked,
+    blocks: JSON.parse(JSON.stringify(modalBlocks))
+  };
+  if (existing && existing.icuSyncedAt) data.icuSyncedAt = existing.icuSyncedAt;
+  if (existing && existing.icuEventId) data.icuEventId = existing.icuEventId;
+  if (!id) document.getElementById('editId').value = data.id;
+  return data;
+}
+
+function upsertLocalSession(data) {
+  const idx = sessions.findIndex(item => item.id === data.id);
+  if (idx !== -1) {
+    sessions[idx] = data;
+  } else {
+    sessions.push(data);
+  }
+  saveAll();
+  const parts = data.date.split('-');
+  if (parts.length === 3) {
+    currentViewDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+  }
+  renderCalendar();
+}
+
+function saveSession() {
+  const data = collectModalSessionData();
+  upsertLocalSession(data);
+  closeModal();
+
+  const cfg = getIcuSettings();
+  if (cfg.autoSync && cfg.athleteId && cfg.apiKey) {
+    pushSessionsToIntervals([data], cfg).catch(err => {
+      console.error('Auto-sync failed:', err);
+    });
+  }
+}
+
+function deleteSession() {
+  const id = document.getElementById('editId').value;
+  if (!id) return;
+  sessions = sessions.filter(item => item.id !== id);
+  saveAll();
+  closeModal();
+  renderCalendar();
+}
+
+function duplicateSession() {
+  const dateVal = document.getElementById('fDate').value || toDateStr(new Date());
+  const d = new Date(dateVal + 'T12:00:00');
+  d.setDate(d.getDate() + 7);
+  const nextWeekStr = toDateStr(d);
+
+  const clonedBlocks = JSON.parse(JSON.stringify(modalBlocks)).map(b => ({
+    ...b,
+    id: 'b_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    done: false
+  }));
+
+  const copy = {
+    id: 'w_' + Date.now(),
+    title: document.getElementById('fTitle').value.trim() || 'Untitled Session',
+    sport: document.getElementById('fSport').value,
+    date: nextWeekStr,
+    time: document.getElementById('fTime').value,
+    duration: document.getElementById('fDuration').value.trim(),
+    notes: '',
+    completed: false,
+    blocks: clonedBlocks
+  };
+  sessions.push(copy);
+  saveAll();
+  closeModal();
+  renderCalendar();
+}
+
+function formatBlockSummary(b) {
+  if (b.type === 'spraywall') return `Spraywall: ${b.moves} moves (${b.difficulty}, ${b.customOption}), ${b.reps} reps, rest ${b.restTime}`;
+  if (b.type === 'campus') return `Campus: ${b.barOrder} (${b.barSize}, ${b.execution}), ${b.reps} reps`;
+  if (b.type === 'hanging') return `Hang: ${b.arms} arm(s), ${b.addedWeight}, ${b.position}, ${b.timePerHand}/hand`;
+  if (b.type === 'pullups') return `Pull-ups: ${b.sets}x${b.reps} (${b.addedWeight}) ${b.pauseComment ? '- ' + b.pauseComment : ''}`;
+  if (b.type === 'statodynamic') return `Stato-Dynamic: ${b.staticSeconds} hold (${b.staticArms}, ${b.staticWeight}) -> ${b.dynamicType === 'Fast pullups' ? b.fastPullupReps + ' fast pullups' : 'Campus ' + b.campusOrder}`;
+  if (b.type === 'easyboulder') return `Easy Bouldering: ${b.timeFrame} ${b.planComment ? '- ' + b.planComment : ''}`;
+  if (b.type === 'projectboulder') return `Project Bouldering (${b.level}): ${b.timeSpent}`;
+  if (b.type === 'outdoor') return `Outdoor Climbing: ${b.planComment || ''}`;
+  if (b.type === 'run_easy') return `Easy Run: ${b.metricValue}`;
+  if (b.type === 'run_threshold') return `Threshold Run: ${b.distance} @ ${b.pace} (${b.zone})`;
+  if (b.type === 'run_intervals') return `Intervals (${b.intervalType}): ${b.reps}x ${b.workVal} (${b.workUnit}), rest ${b.restVal} (${b.restType})`;
+  if (b.type === 'run_cooldown') return `Cooldown: ${b.cooldownTime}`;
+  if (b.type === 'bike_ride') return `Cycling (${b.terrain}): ${b.kms} km @ Intensity ${b.intensity}/10`;
+  if (b.type === 'str_upper') return `Upper Strength (${b.exercise === 'Custom (Type below)' ? (b.customExercise || 'Custom') : b.exercise}): ${b.sets}x${b.reps} ${b.weight ? '@ ' + b.weight : ''}`;
+  if (b.type === 'str_lower') return `Lower Strength (${b.exercise === 'Custom (Type below)' ? (b.customExercise || 'Custom') : b.exercise}): ${b.sets}x${b.reps} ${b.weight ? '@ ' + b.weight : ''}`;
+  if (b.type === 'core') {
+    if (b.coreType === 'plank') return `Core - Plank: ${b.holdSeconds} hold x ${b.reps} reps`;
+    if (b.coreType === 'rings') return `Core - Rings: ${b.sets}x${b.reps} ${b.coreComment ? '(' + b.coreComment + ')' : ''}`;
+    if (b.coreType === 'pull_to_chest') return `Core - Pull-to-chest: ${b.sets}x${b.reps}`;
+    if (b.coreType === 'front_lever') return `Core - Front lever: ${b.sets} sets`;
+    return `Core - Classic: ${b.sets}x${b.reps} ${b.coreComment ? '(' + b.coreComment + ')' : ''}`;
+  }
+  if (b.type === 'custom') return `${b.customType || 'Custom Workout'}: ${b.customDescription || ''}`;
+  return b.type;
+}
+
+function escapeICS(str) {
+  return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+}
+
+function exportICS() {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//4-Sport Training Planner//EN',
+    'CALSCALE:GREGORIAN'
+  ];
+
+  sessions.forEach(s => {
+    const cleanDate = (s.date || toDateStr(new Date())).replace(/-/g, '');
+    const timeParts = (s.time || '17:30').split(':');
+    const hh = String(timeParts[0] || '17').padStart(2, '0');
+    const mm = String(timeParts[1] || '30').padStart(2, '0');
+    const startDT = `${cleanDate}T${hh}${mm}00`;
+
+    const durMatch = String(s.duration || '60').match(/\d+/);
+    const durMins = durMatch ? parseInt(durMatch[0], 10) : 60;
+    const endObj = new Date(`${s.date || toDateStr(new Date())}T${hh}:${mm}:00`);
+    endObj.setMinutes(endObj.getMinutes() + durMins);
+    const endDT = `${toDateStr(endObj).replace(/-/g, '')}T${String(endObj.getHours()).padStart(2,'0')}${String(endObj.getMinutes()).padStart(2,'0')}00`;
+
+    const blockLines = (s.blocks || []).map((b, i) => `${i + 1}. ${formatBlockSummary(b)}`);
+    const descParts = [`Sport: ${s.sport}`];
+    if (blockLines.length) descParts.push('Exercises:\n' + blockLines.join('\n'));
+    if (s.notes) descParts.push('Notes: ' + s.notes);
+
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${s.id}@4sportplanner`);
+    lines.push(`DTSTAMP:20260101T000000Z`);
+    lines.push(`DTSTART:${startDT}`);
+    lines.push(`DTEND:${endDT}`);
+    lines.push(`SUMMARY:${escapeICS('[' + s.sport + '] ' + s.title)}`);
+    lines.push(`DESCRIPTION:${escapeICS(descParts.join('\n\n'))}`);
+    lines.push('END:VEVENT');
+  });
+
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `4sport-calendar-${toDateStr(new Date())}.ics`;
+  a.click();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(sessions, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `4sport-planner-${toDateStr(new Date())}.json`;
+  a.click();
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (Array.isArray(parsed)) {
+        sessions = parsed;
+        saveAll();
+        renderCalendar();
+        alert('Backup imported successfully!');
+      }
+    } catch (err) {
+      alert('Invalid backup JSON file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+renderCalendar();
+</script>
+</body></html>

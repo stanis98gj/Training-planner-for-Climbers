@@ -34,6 +34,8 @@
   .btn-primary:hover { filter: brightness(1.1); }
   .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
   .btn-secondary:hover { border-color: var(--accent); }
+  .btn-icu { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.45); }
+  .btn-icu:hover { background: rgba(56, 189, 248, 0.25); }
   .btn-climb { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
   .btn-climb:hover { background: rgba(245, 158, 11, 0.28); }
   .btn-run { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
@@ -69,7 +71,8 @@
   .event-pill[data-sport="Cycling"] { border-left-color: var(--cycle); }
   .event-pill[data-sport="Climbing"] { border-left-color: var(--climb); }
   .event-pill[data-sport="Strength"] { border-left-color: var(--strength); }
-  .pill-meta { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .pill-meta { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .icu-badge { font-size: 0.65rem; font-weight: 700; color: var(--accent); background: rgba(56, 189, 248, 0.15); padding: 1px 4px; border-radius: 3px; }
 
   @media (max-width: 780px) {
     .calendar-grid { grid-template-columns: 1fr; }
@@ -119,6 +122,10 @@
   .modal-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
   .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
   .check-row input { width: 17px; height: 17px; accent-color: var(--green); }
+
+  .status-box { background: var(--surface-3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+  .status-ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+  .status-err { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
 </style>
 </head>
 <body>
@@ -130,7 +137,8 @@
     </div>
     <div class="controls">
       <button class="btn-primary" onclick="openNewModal()">+ Plan Session</button>
-      <button class="btn-secondary" onclick="exportICS()">Export for Intervals.icu (.ics)</button>
+      <button class="btn-icu" onclick="openIcuModal()">Intervals.icu API Sync</button>
+      <button class="btn-secondary" onclick="exportICS()">Export as .ics</button>
       <button class="btn-secondary" onclick="exportBackup()">Export Backup (.json)</button>
       <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
       <input id="importFile" type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
@@ -152,31 +160,7 @@
     </div>
   </div>
 
-  <div class="calendar-grid" id="calendarGrid"><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div><div class="dow">Sun</div><div class="day-cell other-month"><div class="day-top"><span class="day-num">30 <small style="font-weight:400;">Mon</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">1 <small style="font-weight:400;">Tue</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">2 <small style="font-weight:400;">Wed</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">3 <small style="font-weight:400;">Thu</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">4 <small style="font-weight:400;">Fri</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">5 <small style="font-weight:400;">Sat</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">6 <small style="font-weight:400;">Sun</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">7 <small style="font-weight:400;">Mon</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">8 <small style="font-weight:400;">Tue</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">9 <small style="font-weight:400;">Wed</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">10 <small style="font-weight:400;">Thu</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">11 <small style="font-weight:400;">Fri</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">12 <small style="font-weight:400;">Sat</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">13 <small style="font-weight:400;">Sun</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">14 <small style="font-weight:400;">Mon</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">15 <small style="font-weight:400;">Tue</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">16 <small style="font-weight:400;">Wed</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">17 <small style="font-weight:400;">Thu</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">18 <small style="font-weight:400;">Fri</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">19 <small style="font-weight:400;">Sat</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">20 <small style="font-weight:400;">Sun</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">21 <small style="font-weight:400;">Mon</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">22 <small style="font-weight:400;">Tue</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">23 <small style="font-weight:400;">Wed</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">24 <small style="font-weight:400;">Thu</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">25 <small style="font-weight:400;">Fri</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">26 <small style="font-weight:400;">Sat</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell today"><div class="day-top"><span class="day-num">27 <small style="font-weight:400;">Sun</small></span><button class="add-mini" title="Add workout on this day">+</button></div><div class="event-pill" data-sport="Climbing">
-        <div class="pill-title" style="font-weight:600;">Spraywall &amp; Max Hangs (0/2)</div>
-        <div class="pill-meta">
-          <span>Climbing • 17:30</span>
-          <span>80m</span>
-        </div>
-      </div></div><div class="day-cell"><div class="day-top"><span class="day-num">28 <small style="font-weight:400;">Mon</small></span><button class="add-mini" title="Add workout on this day">+</button></div><div class="event-pill" data-sport="Running">
-        <div class="pill-title" style="font-weight:600;">Threshold + Strides (0/3)</div>
-        <div class="pill-meta">
-          <span>Running • 07:30</span>
-          <span>50m</span>
-        </div>
-      </div></div><div class="day-cell"><div class="day-top"><span class="day-num">29 <small style="font-weight:400;">Tue</small></span><button class="add-mini" title="Add workout on this day">+</button></div><div class="event-pill" data-sport="Strength">
-        <div class="pill-title" style="font-weight:600;">Running-Specific Lower &amp; Upper (0/2)</div>
-        <div class="pill-meta">
-          <span>Strength • 18:00</span>
-          <span>55m</span>
-        </div>
-      </div></div><div class="day-cell"><div class="day-top"><span class="day-num">30 <small style="font-weight:400;">Wed</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell"><div class="day-top"><span class="day-num">31 <small style="font-weight:400;">Thu</small></span><button class="add-mini" title="Add workout on this day">+</button></div><div class="event-pill" data-sport="Cycling">
-        <div class="pill-title" style="font-weight:600;">Gravel Endurance Ride (0/1)</div>
-        <div class="pill-meta">
-          <span>Cycling • 09:00</span>
-          <span>120m</span>
-        </div>
-      </div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">1 <small style="font-weight:400;">Fri</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">2 <small style="font-weight:400;">Sat</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">3 <small style="font-weight:400;">Sun</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">4 <small style="font-weight:400;">Mon</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">5 <small style="font-weight:400;">Tue</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">6 <small style="font-weight:400;">Wed</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">7 <small style="font-weight:400;">Thu</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">8 <small style="font-weight:400;">Fri</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">9 <small style="font-weight:400;">Sat</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div><div class="day-cell other-month"><div class="day-top"><span class="day-num">10 <small style="font-weight:400;">Sun</small></span><button class="add-mini" title="Add workout on this day">+</button></div></div></div>
+  <div class="calendar-grid" id="calendarGrid"></div>
 </div>
 
 <!-- Edit / Create / Reschedule Modal -->
@@ -241,9 +225,10 @@
     </label>
 
     <div class="modal-footer">
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" id="btnDelete" class="btn-danger btn-sm" onclick="deleteSession()">Delete</button>
         <button type="button" id="btnDuplicate" class="btn-secondary btn-sm" onclick="duplicateSession()">Duplicate (+7d)</button>
+        <button type="button" id="btnPushSingle" class="btn-icu btn-sm" onclick="syncSingleFromModal()">Push to Intervals.icu</button>
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
@@ -253,8 +238,61 @@
   </div>
 </div>
 
+<!-- Intervals.icu API Sync Modal -->
+<div class="modal-backdrop" id="icuModal">
+  <div class="modal" style="max-width: 560px;">
+    <div class="modal-header">
+      <h2>Intervals.icu API Sync</h2>
+      <button class="btn-secondary btn-sm" onclick="closeIcuModal()">Close</button>
+    </div>
+
+    <div style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+      Find your <strong>Athlete ID</strong> (e.g., <code>i12345</code> or <code>0</code> for current user) and <strong>API Key</strong> in Intervals.icu under <em>Settings &rarr; Developer Settings</em>. Credentials are saved locally in your browser.
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Athlete ID</label>
+        <input id="icuAthleteId" type="text" placeholder="e.g., i12345 or 0">
+      </div>
+      <div class="field" style="flex:2;">
+        <label>API Key</label>
+        <input id="icuApiKey" type="password" placeholder="Paste your Intervals.icu API key">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Sync Scope</label>
+        <select id="icuSyncScope">
+          <option value="month">Currently Viewed Month</option>
+          <option value="upcoming">Today &amp; All Upcoming Sessions</option>
+          <option value="all">All Sessions in Calendar</option>
+        </select>
+      </div>
+      <div class="field" style="justify-content:flex-end;">
+        <label class="check-row" style="font-size:0.82rem; padding-bottom:6px;">
+          <input id="icuAutoSync" type="checkbox">
+          Auto-sync when saving sessions
+        </label>
+      </div>
+    </div>
+
+    <div id="icuStatus" class="status-box" style="display:none;"></div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary btn-sm" onclick="testIcuConnection()">Test Connection</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="saveIcuSettings(true)">Save Credentials</button>
+        <button type="button" class="btn-primary" id="btnIcuSyncNow" onclick="syncScopeToIntervals()">Sync Workouts Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const STORAGE_KEY = 'four_sport_planner_v4';
+const ICU_SETTINGS_KEY = 'four_sport_icu_settings_v1';
 let currentViewDate = new Date();
 let sessions = loadSessions();
 let modalBlocks = [];
@@ -336,6 +374,237 @@ function saveAll() {
   } catch (e) {}
 }
 
+function getIcuSettings() {
+  try {
+    const raw = window.localStorage.getItem(ICU_SETTINGS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { athleteId: '', apiKey: '', autoSync: false, scope: 'month' };
+}
+
+function saveIcuSettings(showToast = false) {
+  const settings = {
+    athleteId: document.getElementById('icuAthleteId').value.trim(),
+    apiKey: document.getElementById('icuApiKey').value.trim(),
+    autoSync: document.getElementById('icuAutoSync').checked,
+    scope: document.getElementById('icuSyncScope').value
+  };
+  try {
+    window.localStorage.setItem(ICU_SETTINGS_KEY, JSON.stringify(settings));
+  } catch (e) {}
+  if (showToast) {
+    setIcuStatus('Credentials saved locally.', 'ok');
+  }
+  return settings;
+}
+
+function openIcuModal() {
+  const s = getIcuSettings();
+  document.getElementById('icuAthleteId').value = s.athleteId || '';
+  document.getElementById('icuApiKey').value = s.apiKey || '';
+  document.getElementById('icuAutoSync').checked = !!s.autoSync;
+  document.getElementById('icuSyncScope').value = s.scope || 'month';
+  document.getElementById('icuStatus').style.display = 'none';
+  document.getElementById('icuModal').classList.add('open');
+}
+
+function closeIcuModal() {
+  document.getElementById('icuModal').classList.remove('open');
+}
+
+function setIcuStatus(msg, type = '') {
+  const box = document.getElementById('icuStatus');
+  box.style.display = 'block';
+  box.className = 'status-box' + (type === 'ok' ? ' status-ok' : type === 'err' ? ' status-err' : '');
+  box.innerHTML = msg;
+}
+
+function mapSportToIntervalsType(sport) {
+  const map = {
+    'Running': 'Run',
+    'Cycling': 'Ride',
+    'Climbing': 'RockClimbing',
+    'Strength': 'WeightTraining'
+  };
+  return map[sport] || 'Workout';
+}
+
+function parseDurationSeconds(durStr) {
+  if (!durStr) return 3600;
+  const s = String(durStr).toLowerCase().trim();
+  const hMatch = s.match(/(\d+(?:\.\d+)?)\s*h/);
+  const mMatch = s.match(/(\d+(?:\.\d+)?)\s*m/);
+  if (hMatch || mMatch) {
+    const hrs = hMatch ? parseFloat(hMatch[1]) : 0;
+    const mins = mMatch ? parseFloat(mMatch[1]) : 0;
+    return Math.round((hrs * 60 + mins) * 60) || 3600;
+  }
+  const numMatch = s.match(/\d+/);
+  return numMatch ? parseInt(numMatch[0], 10) * 60 : 3600;
+}
+
+function buildIntervalsDescription(session) {
+  const lines = [];
+  (session.blocks || []).forEach((b, i) => {
+    let line = `${i + 1}. ${formatBlockSummary(b)}`;
+    const logs = [];
+    if (b.logWeight) logs.push(`Weight: ${b.logWeight}`);
+    if (b.logMoves) logs.push(`Moves: ${b.logMoves}`);
+    if (b.logComment) logs.push(b.logComment);
+    if (logs.length) line += ` [Log: ${logs.join(', ')}]`;
+    lines.push(line);
+  });
+  if (session.notes) {
+    if (lines.length) lines.push('');
+    lines.push(`Notes: ${session.notes}`);
+  }
+  return lines.join('\n');
+}
+
+function buildIntervalsEventPayload(session) {
+  const timeStr = (session.time && /^\d{2}:\d{2}$/.test(session.time)) ? session.time : '17:30';
+  const startDateLocal = `${session.date}T${timeStr}:00`;
+  return {
+    category: 'WORKOUT',
+    start_date_local: startDateLocal,
+    name: session.title || 'Training Session',
+    type: mapSportToIntervalsType(session.sport),
+    description: buildIntervalsDescription(session),
+    moving_time: parseDurationSeconds(session.duration),
+    external_id: `4sport_${session.id}`
+  };
+}
+
+function getIcuAuthHeader(apiKey) {
+  return 'Basic ' + btoa('API_KEY:' + apiKey);
+}
+
+async function testIcuConnection() {
+  const cfg = saveIcuSettings(false);
+  if (!cfg.athleteId || !cfg.apiKey) {
+    setIcuStatus('Please enter both Athlete ID and API Key.', 'err');
+    return;
+  }
+  setIcuStatus('Testing connection to Intervals.icu...');
+  try {
+    const res = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(cfg.athleteId)}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': getIcuAuthHeader(cfg.apiKey),
+        'Accept': 'application/json'
+      }
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} (${res.statusText})`);
+    }
+    const data = await res.json();
+    const athleteName = data.name || data.id || cfg.athleteId;
+    setIcuStatus(`Connected successfully as <strong>${escapeHtml(athleteName)}</strong>!`, 'ok');
+  } catch (err) {
+    setIcuStatus(`Connection failed: ${escapeHtml(err.message)}. Check your Athlete ID and API Key.`, 'err');
+  }
+}
+
+async function pushSessionsToIntervals(targetSessions, cfg) {
+  const url = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(cfg.athleteId)}/events/bulk?upsert=true`;
+  const payload = targetSessions.map(buildIntervalsEventPayload);
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Authorization': getIcuAuthHeader(cfg.apiKey),
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`);
+  }
+
+  const created = await res.json().catch(() => []);
+  const nowIso = new Date().toISOString();
+  targetSessions.forEach((s, idx) => {
+    const match = sessions.find(item => item.id === s.id);
+    if (match) {
+      match.icuSyncedAt = nowIso;
+      if (Array.isArray(created) && created[idx] && created[idx].id) {
+        match.icuEventId = created[idx].id;
+      }
+    }
+  });
+  saveAll();
+  renderCalendar();
+  return created;
+}
+
+async function syncScopeToIntervals() {
+  const cfg = saveIcuSettings(false);
+  if (!cfg.athleteId || !cfg.apiKey) {
+    setIcuStatus('Please enter both Athlete ID and API Key first.', 'err');
+    return;
+  }
+
+  let list = [];
+  if (cfg.scope === 'month') {
+    const y = currentViewDate.getFullYear();
+    const m = String(currentViewDate.getMonth() + 1).padStart(2, '0');
+    const prefix = `${y}-${m}-`;
+    list = sessions.filter(s => (s.date || '').startsWith(prefix));
+  } else if (cfg.scope === 'upcoming') {
+    const todayStr = toDateStr(new Date());
+    list = sessions.filter(s => (s.date || '') >= todayStr);
+  } else {
+    list = [...sessions];
+  }
+
+  if (list.length === 0) {
+    setIcuStatus('No workouts found in the selected scope to sync.', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('btnIcuSyncNow');
+  btn.disabled = true;
+  setIcuStatus(`Syncing ${list.length} workout(s) to Intervals.icu...`);
+
+  try {
+    await pushSessionsToIntervals(list, cfg);
+    setIcuStatus(`Successfully synced <strong>${list.length}</strong> workout(s) to Intervals.icu!`, 'ok');
+  } catch (err) {
+    setIcuStatus(`Sync failed: ${escapeHtml(err.message)}`, 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function syncSingleFromModal() {
+  const cfg = getIcuSettings();
+  if (!cfg.athleteId || !cfg.apiKey) {
+    openIcuModal();
+    setIcuStatus('Enter your Intervals.icu Athlete ID & API Key to sync.', 'err');
+    return;
+  }
+  const sessionObj = collectModalSessionData();
+  upsertLocalSession(sessionObj);
+
+  const btn = document.getElementById('btnPushSingle');
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+
+  try {
+    await pushSessionsToIntervals([sessionObj], cfg);
+    btn.textContent = 'Synced ✓';
+    setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 1600);
+  } catch (err) {
+    alert('Intervals.icu Sync Error: ' + err.message);
+    btn.textContent = origText;
+    btn.disabled = false;
+  }
+}
+
 function toDateStr(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -407,6 +676,7 @@ function renderCalendar() {
       const totalBlocks = (s.blocks || []).length;
       const doneBlocks = (s.blocks || []).filter(b => b.done).length;
       const progressTxt = totalBlocks > 0 ? ` (${doneBlocks}/${totalBlocks})` : '';
+      const syncedBadge = s.icuSyncedAt ? `<span class="icu-badge" title="Synced to Intervals.icu">ICU</span>` : '';
 
       const pill = document.createElement('div');
       pill.className = 'event-pill' + (s.completed ? ' done' : '');
@@ -416,7 +686,7 @@ function renderCalendar() {
         <div class="pill-title" style="font-weight:600;">${s.completed ? '✓ ' : ''}${escapeHtml(s.title)}${progressTxt}</div>
         <div class="pill-meta">
           <span>${escapeHtml(s.sport)} &bull; ${escapeHtml(s.time || '')}</span>
-          <span>${escapeHtml(s.duration || '')}</span>
+          <span style="display:flex; align-items:center; gap:4px;">${syncedBadge}${escapeHtml(s.duration || '')}</span>
         </div>
       `;
       cell.appendChild(pill);
@@ -1202,8 +1472,9 @@ function closeModal() {
   document.getElementById('sessionModal').classList.remove('open');
 }
 
-function saveSession() {
+function collectModalSessionData() {
   const id = document.getElementById('editId').value;
+  const existing = id ? sessions.find(item => item.id === id) : null;
   const data = {
     id: id || ('w_' + Date.now()),
     title: document.getElementById('fTitle').value.trim() || 'Untitled Session',
@@ -1213,23 +1484,40 @@ function saveSession() {
     duration: document.getElementById('fDuration').value.trim(),
     notes: document.getElementById('fNotes').value,
     completed: document.getElementById('fCompleted').checked,
-    blocks: modalBlocks
+    blocks: JSON.parse(JSON.stringify(modalBlocks))
   };
+  if (existing && existing.icuSyncedAt) data.icuSyncedAt = existing.icuSyncedAt;
+  if (existing && existing.icuEventId) data.icuEventId = existing.icuEventId;
+  if (!id) document.getElementById('editId').value = data.id;
+  return data;
+}
 
-  if (id) {
-    const idx = sessions.findIndex(item => item.id === id);
-    if (idx !== -1) sessions[idx] = data;
+function upsertLocalSession(data) {
+  const idx = sessions.findIndex(item => item.id === data.id);
+  if (idx !== -1) {
+    sessions[idx] = data;
   } else {
     sessions.push(data);
   }
-
   saveAll();
   const parts = data.date.split('-');
   if (parts.length === 3) {
     currentViewDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
   }
-  closeModal();
   renderCalendar();
+}
+
+function saveSession() {
+  const data = collectModalSessionData();
+  upsertLocalSession(data);
+  closeModal();
+
+  const cfg = getIcuSettings();
+  if (cfg.autoSync && cfg.athleteId && cfg.apiKey) {
+    pushSessionsToIntervals([data], cfg).catch(err => {
+      console.error('Auto-sync failed:', err);
+    });
+  }
 }
 
 function deleteSession() {
@@ -1341,7 +1629,7 @@ function exportICS() {
   const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `4sport-intervals-icu-${toDateStr(new Date())}.ics`;
+  a.download = `4sport-calendar-${toDateStr(new Date())}.ics`;
   a.click();
 }
 
@@ -1380,6 +1668,4 @@ function escapeHtml(str) {
 
 renderCalendar();
 </script>
-
-
 </body></html>

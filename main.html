@@ -2,7 +2,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Multi-Sport Planner">
 <title>Multi-Sport &amp; Climbing Training Planner v4</title>
@@ -148,7 +147,7 @@
 <div class="app">
   <header>
     <div>
-      <h1>4-Sport &amp; Climbing Training Calendar</h1>
+      <h1>Multi-Sport &amp; Climbing Training Calendar</h1>
       <div class="sub">Running • Cycling • Climbing • Strength • Dynamic Sport Templates &amp; Logging</div>
     </div>
     <div class="controls">
@@ -312,9 +311,9 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'four_sport_planner_v4';
-const ICU_SETTINGS_KEY = 'four_sport_icu_settings_v1';
-const VIEW_MODE_KEY = 'four_sport_view_mode_v1';
+const STORAGE_KEY = 'multi_sport_planner_v4';
+const ICU_SETTINGS_KEY = 'multi_sport_icu_settings_v1';
+const VIEW_MODE_KEY = 'multi_sport_view_mode_v1';
 let currentViewDate = new Date();
 let currentViewMode = loadViewMode();
 
@@ -599,7 +598,7 @@ function buildIntervalsEventPayload(session) {
     type: mapSportToIntervalsType(session.sport),
     description: buildIntervalsDescription(session),
     moving_time: parseDurationSeconds(session.duration),
-    external_id: `4sport_${session.id}`
+    external_id: `multisport_${session.id}`
   };
 }
 
@@ -1737,7 +1736,7 @@ function exportICS() {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//4-Sport Training Planner//EN',
+    'PRODID:-//Multi-Sport Training Planner//EN',
     'CALSCALE:GREGORIAN'
   ];
 
@@ -1760,7 +1759,7 @@ function exportICS() {
     if (s.notes) descParts.push('Notes: ' + s.notes);
 
     lines.push('BEGIN:VEVENT');
-    lines.push(`UID:${s.id}@4sportplanner`);
+    lines.push(`UID:${s.id}@multisportplanner`);
     lines.push(`DTSTAMP:20260101T000000Z`);
     lines.push(`DTSTART:${startDT}`);
     lines.push(`DTEND:${endDT}`);
@@ -1773,7 +1772,7 @@ function exportICS() {
   const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `4sport-calendar-${toDateStr(new Date())}.ics`;
+  a.download = `multisport-calendar-${toDateStr(new Date())}.ics`;
   a.click();
 }
 
@@ -1781,7 +1780,7 @@ function exportBackup() {
   const blob = new Blob([JSON.stringify(sessions, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `4sport-planner-${toDateStr(new Date())}.json`;
+  a.download = `multisport-planner-${toDateStr(new Date())}.json`;
   a.click();
 }
 
